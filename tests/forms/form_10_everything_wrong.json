@@ -1,0 +1,19 @@
+{
+  "form": {
+    "name_aadhaar": "Sunita Patil",
+    "name_bank": "Rekha Shinde",
+    "age": 17,
+    "income": 900000,
+    "has_income_cert": false,
+    "ekyc_done": false,
+    "bank_dbt_linked": false
+  },
+  "expected_rule_ids": [
+    "R-AGE-RANGE",
+    "R-DBT",
+    "R-EKYC",
+    "R-INCOME-CAP",
+    "R-INCOME-CERT",
+    "R-NAME-MISMATCH"
+  ]
+}

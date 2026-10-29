@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>सेवा सखी</title>
+<style>
+  body{font-family:"Noto Sans Devanagari","Nirmala UI",sans-serif;margin:0;background:#fff8ee;color:#222;font-size:22px}
+  main{max-width:720px;margin:auto;padding:16px}
+  h1{margin:.2em 0}
+  .consent{background:#fff3cd;border:2px solid #e0a800;border-radius:12px;padding:12px;font-size:20px}
+  button{font-size:26px;padding:18px 24px;border-radius:16px;border:0;background:#2e7d32;color:#fff;width:100%;margin:10px 0}
+  button.rec{background:#c62828}
+  button.sec{background:#1565c0;font-size:20px;padding:12px}
+  input,select,textarea{font-size:22px;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
+  .card{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 4px #0003}
+  .src{font-size:16px;color:#555}
+  .high{color:#b71c1c}.warn{color:#e65100}
+  label{display:block;margin-top:8px}
+</style>
+</head>
+<body><main>
+<h1>🙏 सेवा सखी</h1>
+<p>लाडकी बहीण योजनेबद्दल तुमचा प्रश्न विचारा.</p>
+<div class="consent" id="consent">
+  <b>संमती:</b> तुमचा आवाज साठवला जात नाही. तुमचा प्रश्न फक्त उत्तर देण्यासाठी वापरला जातो; नावे व आकडे काढून टाकून फक्त सुधारणेसाठी नोंद ठेवली जाते.
+  <button class="sec" id="agree">मला मान्य आहे</button>
+</div>
+
+<section id="app" hidden>
+  <button id="mic">🎤 बोलण्यासाठी दाबा</button>
+  <textarea id="q" rows="2" placeholder="किंवा येथे प्रश्न टाईप करा"></textarea>
+  <button class="sec" id="send">प्रश्न विचारा</button>
+  <div class="card" id="ans" hidden></div>
+  <audio id="player" controls hidden></audio>
+
+  <h2>आकडे वाचून पाहा</h2>
+  <div class="card">
+    <select id="rk"><option value="auto">आपोआप</option><option value="aadhaar">आधार</option>
+      <option value="amount">रक्कम</option><option value="date">तारीख</option></select>
+    <input id="rv" placeholder="उदा. 123456789012 / 250000 / 15/06/2025">
+    <button class="sec" id="rb">वाचून दाखवा</button>
+    <div id="rout"></div>
+  </div>
+
+  <h2>रिजेक्शन शील्ड (अर्ज तपासणी)</h2>
+  <div class="card">
+    <label>आधारवरील नाव<input id="f_na"></label>
+    <label>बँकेवरील नाव<input id="f_nb"></label>
+    <label>वय<input id="f_age" type="number"></label>
+    <label>कुटुंबाचे वार्षिक उत्पन्न (₹)<input id="f_inc" type="number"></label>
+    <label><input type="checkbox" id="f_cert" style="width:auto"> उत्पन्नाचा दाखला आहे</label>
+    <label><input type="checkbox" id="f_ekyc" style="width:auto"> ई-केवायसी झाली</label>
+    <label><input type="checkbox" id="f_dbt" style="width:auto"> बँक खाते आधारशी जोडलेले (DBT)</label>
+    <button class="sec" id="chk">तपासा</button>
+    <div id="vout"></div>
+  </div>
+</section>
+
+<p class="src">नमुना आवृत्ती: उत्तरे अधिकृत शासन निर्णयातून पडताळलेली नसू शकतात.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+try { if (localStorage.getItem("consent") === "1") show(); } catch(e) {}
+$("agree").onclick = () => { try { localStorage.setItem("consent","1"); } catch(e) {} show(); };
+function show(){ $("consent").hidden = true; $("app").hidden = false; }
+
+function play(b64){
+  if(!b64) return;
+  const p = $("player"); p.src = "data:audio/wav;base64," + b64; p.hidden = false; p.play().catch(()=>{});
+}
+function render(r){
+  let h = `<p><b>प्रश्न:</b> ${esc(r.transcript)}</p><p>${esc(r.answer).replace(/\n/g,"<br>")}</p>`;
+  if(r.checklist && r.checklist.length) h += "<b>कागदपत्रे:</b><ul>" + r.checklist.map(x=>`<li>${esc(x)}</li>`).join("") + "</ul>";
+  if(r.source) h += `<p class="src">स्रोत: ${esc(r.source)} [${esc(r.chunk_id)}]</p>`;
+  if(r.mock) h += `<p class="src">(MOCK मोड - आवाज नाही)</p>`;
+  $("ans").innerHTML = h; $("ans").hidden = false; play(r.audio_b64);
+}
+async function ask(fd){
+  const r = await fetch("/api/ask", {method:"POST", body: fd});
+  if(!r.ok){ $("ans").innerHTML = "त्रुटी: " + r.status; $("ans").hidden = false; return; }
+  render(await r.json());
+}
+$("send").onclick = () => { const fd = new FormData(); fd.append("text", $("q").value); ask(fd); };
+
+let rec = null, chunks = [];
+$("mic").onclick = async () => {
+  if(rec){ rec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    rec = new MediaRecorder(stream); chunks = [];
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(chunks, {type: rec.mimeType || "audio/webm"});
+      rec = null; $("mic").classList.remove("rec"); $("mic").textContent = "🎤 बोलण्यासाठी दाबा";
+      const fd = new FormData(); fd.append("audio", blob, "audio.webm"); ask(fd);
+    };
+    rec.start(); $("mic").classList.add("rec"); $("mic").textContent = "⏹ थांबवण्यासाठी दाबा";
+  } catch(e){ alert("मायक्रोफोन उपलब्ध नाही. कृपया प्रश्न टाईप करा."); }
+};
+
+$("rb").onclick = async () => {
+  const r = await fetch("/api/readback", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({kind:$("rk").value, value:$("rv").value})});
+  const j = await r.json();
+  $("rout").textContent = r.ok ? j.words : "चुकीचे मूल्य";
+  if(r.ok) play(j.audio_b64);
+};
+
+$("chk").onclick = async () => {
+  const num = id => $(id).value === "" ? null : Number($(id).value);
+  const form = {name_aadhaar:$("f_na").value, name_bank:$("f_nb").value, age:num("f_age"), income:num("f_inc"),
+    has_income_cert:$("f_cert").checked, ekyc_done:$("f_ekyc").checked, bank_dbt_linked:$("f_dbt").checked};
+  const j = await (await fetch("/api/validate", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(form)})).json();
+  $("vout").innerHTML = j.flags.length ? j.flags.map(f=>`<p class="${f.severity}">⚠ ${esc(f.mr)}<br><small>${esc(f.en)} [${esc(f.rule_id)}]</small></p>`).join("") : "✅ कोणतीही समस्या आढळली नाही.";
+};
+</script>
+</body>
+</html>

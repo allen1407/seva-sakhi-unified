@@ -1,0 +1,15 @@
+{
+  "form": {
+    "name_aadhaar": "Sunita Patil",
+    "name_bank": "Sunita Patil",
+    "age": 35,
+    "income": 120000,
+    "has_income_cert": false,
+    "ekyc_done": false,
+    "bank_dbt_linked": true
+  },
+  "expected_rule_ids": [
+    "R-EKYC",
+    "R-INCOME-CERT"
+  ]
+}

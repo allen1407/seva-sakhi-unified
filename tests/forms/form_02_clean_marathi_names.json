@@ -1,0 +1,12 @@
+{
+  "form": {
+    "name_aadhaar": "सुनीता पाटील",
+    "name_bank": "सुनीता पाटील",
+    "age": 35,
+    "income": 120000,
+    "has_income_cert": true,
+    "ekyc_done": true,
+    "bank_dbt_linked": true
+  },
+  "expected_rule_ids": []
+}
