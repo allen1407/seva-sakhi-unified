@@ -28,6 +28,15 @@ rephrase the retrieved chunk (temperature 0, context-only prompt); default is ex
 - `POST /api/validate` JSON form (name_aadhaar, name_bank, age, income, has_income_cert, ekyc_done, bank_dbt_linked) -> flags (Marathi + English + rule id + source)
 - `POST /api/readback` `{kind: aadhaar|amount|date|digits|auto, value}` -> Marathi words (+ audio)
 
+## Evaluation tools
+- `python -m tools.eval_wer manifest.csv` Marathi WER/CER per dialect on your own recordings (real mode).
+- `python -m tools.sus sus.csv` System Usability Scale scoring.
+- Test protocol, consent wording and data sheet: `docs/TEST_KIT.md`.
+
+## Name matching (Rejection Shield)
+Same-script names must match exactly (order/case-insensitive). If one is Devanagari and the other Latin and they sound alike
+(consonant skeleton), it raises a warning (`R-NAME-SPELLING`) instead of a hard mismatch. This is a heuristic, not a transliteration engine.
+
 ## Privacy
 Audio is held in memory only, never written. `logs/requests.jsonl` stores timestamp, endpoint, found/not-found, chunk id and
 text with digits/emails masked (`<NUM>`). Read-back values are never logged. No IPs/user IDs. UI shows a Marathi consent line.
