@@ -52,9 +52,12 @@ def tokenize(text: str) -> list[str]:
 
 
 def load_chunks(directory: Path | None = None) -> list[Chunk]:
-    d = directory or config.SOURCES_DIR
+    d = directory or config.SOURCES_DIR / "ladki_bahin"
     chunks = []
-    for f in sorted(d.glob("*.txt")):
+    files = sorted(d.glob("*.txt"))
+    if directory is None and not files:  # legacy flat layout
+        files = sorted(config.SOURCES_DIR.glob("*.txt"))
+    for f in files:
         parts = f.read_text(encoding="utf-8").split("\n---")
         source = f.stem
         m = re.search(r"^SOURCE:\s*(.+)$", parts[0], re.M)
@@ -114,11 +117,19 @@ class Index:
         return res[:k]
 
 
-_index: Index | None = None
+_indexes: dict[str, Index] = {}
+DEFAULT_SCHEME = "ladki_bahin"
 
 
-def get_index() -> Index:
-    global _index
-    if _index is None:
-        _index = Index(load_chunks())
-    return _index
+def get_index(scheme_id: str = DEFAULT_SCHEME) -> Index:
+    """Per-scheme index built from the pack's knowledge_dir. KeyError for unknown scheme."""
+    if scheme_id not in _indexes:
+        from . import schemes
+        d = config.ROOT / schemes.get_pack(scheme_id)["knowledge_dir"]
+        _indexes[scheme_id] = Index(load_chunks(d))
+    return _indexes[scheme_id]
+
+
+def reset() -> None:
+    """Drop cached indexes (tests / after editing knowledge files)."""
+    _indexes.clear()

@@ -33,6 +33,20 @@ Voice in demo (mock) mode uses the browser's speech recognition and a browser Ma
 - `POST /api/validate` JSON form (name_aadhaar, name_bank, age, income, has_income_cert, ekyc_done, bank_dbt_linked) -> flags (Marathi + English + rule id + source)
 - `POST /api/readback` `{kind: aadhaar|amount|date|digits|auto, value}` -> Marathi words (+ audio)
 
+## Scheme packs
+A scheme is data, not code: `data/schemes/<id>.json` (fields + declarative rules) plus knowledge text in `data/sources/<id>/`.
+Packs are auto-discovered at import (`app/schemes`, `app.schemes.load_packs()` reloads). A malformed pack is skipped with a warning.
+Bundled (both status SAMPLE, every rule `verified:false`, numbers UNVERIFIED): `ladki_bahin`, `sanjay_gandhi_pension`.
+API: `GET /api/schemes`; `/api/ask` (form field `scheme`) and `/api/validate?scheme=` default to `ladki_bahin`; unknown scheme -> 404 JSON.
+Python: `list_schemes()`, `get_pack(id)`, `validate_form(id, form)`, `search(id, query, k)`. `app.shield.validate` still works (ladki_bahin).
+
+Add a scheme in 5 steps:
+1. Create `data/sources/<id>/` and put knowledge `.txt` files there (`SOURCE:` header, then `---` / `ID: <chunk>` / text blocks; lines starting `- ` become the spoken checklist).
+2. Create `data/schemes/<id>.json` with `id, name_mr, name_en, status, disclaimer_mr/en, knowledge_dir` (e.g. `data/sources/<id>`).
+3. Add `fields` (`id, type name|int|amount|yesno|date, prompt_mr/en, help_mr/en, required, min, max`).
+4. Add `rules`: types `range` (min/max), `max` (value), `required_true`, `required`, `name_match` (fields: [a, b]). Each has `id, severity high|warn, mr, en, source, verified`. Messages are `str.format` templates using form values and `{min} {max} {cap}` (name_match: `{a} {b}`). Optional `missing: {id,severity,mr,en}` fires when the value is absent; name_match also takes `spelling: {...}` for cross-script alike names.
+5. Add tests (see `tests/test_schemes.py`, `tests/forms_pensions/`) and keep `verified:false` until the clause is checked against the official GR.
+
 ## Evaluation tools
 - `python -m tools.eval_wer manifest.csv` Marathi WER/CER per dialect on your own recordings (real mode).
 - `python -m tools.sus sus.csv` System Usability Scale scoring.
@@ -77,3 +91,16 @@ Speaker names/models change; confirm `shubh` is valid for bulbul:v3 on your acco
 4. Update `AGE_MIN/AGE_MAX/INCOME_CAP` and the `SRC` string in `app/shield.py` (set `verified` True) from the official text.
 5. Have a native Marathi speaker review `app/readback.py` number words and the UI/sample Marathi.
 6. Add real consent wording approved by your mentor/legal if collecting data.
+
+## Spoken form-filling (dialogue manager)
+`POST /api/dialog/start {scheme}` then `POST /api/dialog/turn` (session_id + text or audio) asks one field at a time, reads each value back
+in Marathi words for yes/no confirmation, handles repeat/back/skip, then runs the scheme's rules. Marathi number/yes-no parsing is in
+`app/nlu_mr.py` (limits listed in its tests). Sessions are in memory (30 min), nothing personal is logged. UI: step 3, "बोलून तपासा".
+
+## Tools and data kit
+- `python -m tools.check_keys [--provider bhashini|sarvam]` verifies your keys with one TTS, STT and translate call (prints no secrets).
+- `python -m tools.ingest FILE --source "..." --out data/sources/<scheme>/<name>.txt` turns official text/HTML/PDF into knowledge chunks
+  (refuses garbled legacy-font PDFs).
+- `app/postprocess.py` + `data/glossary_mr.txt` correct ASR output against scheme terms (applied to /api/ask audio).
+- `docs/RECORDING_SCRIPT.md` + `docs/manifest_template.csv`: voice recording kit for dialect evaluation; `python -m tools.eval_wer manifest.csv`.
+- `docs/MARATHI_REVIEW.md` + `docs/marathi_strings.csv`: every Marathi string for native-speaker proofreading.

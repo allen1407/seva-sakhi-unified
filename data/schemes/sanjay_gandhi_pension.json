@@ -1,0 +1,169 @@
+{
+ "id": "sanjay_gandhi_pension",
+ "name_mr": "संजय गांधी निराधार / ज्येष्ठ नागरिक पेन्शन (नमुना)",
+ "name_en": "Sanjay Gandhi Niradhar / senior-citizen pension (sample)",
+ "status": "SAMPLE",
+ "disclaimer_mr": "हा फक्त नमुना आहे, अधिकृत माहिती नाही. वय, उत्पन्न मर्यादा वगैरे आकडे तपासलेले नाहीत. तहसील कार्यालयात खात्री करा.",
+ "disclaimer_en": "SAMPLE only, not official. Age, income cap and other numbers are UNVERIFIED placeholders. Confirm at the Tahsil office.",
+ "knowledge_dir": "data/sources/sanjay_gandhi_pension",
+ "fields": [
+  {
+   "id": "name_aadhaar",
+   "type": "name",
+   "prompt_mr": "आधार कार्डावर तुमचे नाव कसे लिहिले आहे? ते सांगा.",
+   "prompt_en": "Say your name exactly as written on your Aadhaar card.",
+   "help_mr": "आधार कार्ड हातात घ्या आणि त्यावरचे नाव जसे आहे तसे सांगा.",
+   "help_en": "Hold your Aadhaar card and say the name as printed.",
+   "required": true
+  },
+  {
+   "id": "name_bank",
+   "type": "name",
+   "prompt_mr": "बँकेच्या पासबुकवर तुमचे नाव कसे लिहिले आहे? ते सांगा.",
+   "prompt_en": "Say your name exactly as written in your bank passbook.",
+   "help_mr": "पासबुकच्या पहिल्या पानावर नाव पाहा. ते आधारवरच्या नावासारखेच हवे.",
+   "help_en": "Check the first page of the passbook. It should match the Aadhaar name.",
+   "required": true
+  },
+  {
+   "id": "age",
+   "type": "int",
+   "prompt_mr": "तुमचे वय किती वर्षे आहे?",
+   "prompt_en": "How old are you, in years?",
+   "help_mr": "पूर्ण झालेली वर्षे सांगा. उदाहरण: सत्तर.",
+   "help_en": "Say your completed years, for example seventy.",
+   "required": true,
+   "min": 0,
+   "max": 120
+  },
+  {
+   "id": "income",
+   "type": "amount",
+   "prompt_mr": "तुमच्या कुटुंबाचे वर्षभराचे एकूण उत्पन्न किती रुपये आहे?",
+   "prompt_en": "What is your family's total income for one year, in rupees?",
+   "help_mr": "घरातील सर्वांची वर्षभराची कमाई मिळून सांगा. उदाहरण: पंधरा हजार.",
+   "help_en": "Add up everyone's earnings in the house for a year. Example: fifteen thousand.",
+   "required": true,
+   "min": 0,
+   "max": 100000000
+  },
+  {
+   "id": "bank_aadhaar_seeded",
+   "type": "yesno",
+   "prompt_mr": "तुमचे बँक खाते आधारशी जोडलेले आहे का? हो किंवा नाही सांगा.",
+   "prompt_en": "Is your bank account linked to Aadhaar? Say yes or no.",
+   "help_mr": "बँकेत विचारा. जोडलेले नसेल तर पेन्शन जमा होणार नाही.",
+   "help_en": "Ask at the bank. If not linked, the pension cannot be deposited.",
+   "required": true
+  },
+  {
+   "id": "has_age_proof",
+   "type": "yesno",
+   "prompt_mr": "वयाचा पुरावा आहे का, जसे शाळेचा दाखला किंवा जन्म दाखला? हो किंवा नाही सांगा.",
+   "prompt_en": "Do you have proof of age, such as a school leaving or birth certificate? Say yes or no.",
+   "help_mr": "आधार कार्डावरचे वय पुरेसे ठरते का ते तहसीलमध्ये विचारा.",
+   "help_en": "Ask at the Tahsil whether the age on Aadhaar is enough.",
+   "required": true
+  },
+  {
+   "id": "has_living_cert",
+   "type": "yesno",
+   "prompt_mr": "तुमच्याकडे हयातीचा दाखला (आयुष्य प्रमाणपत्र) आहे का? हो किंवा नाही सांगा.",
+   "prompt_en": "Do you have a living certificate (jeevan pramaan)? Say yes or no.",
+   "help_mr": "हा दाखला दाखवतो की तुम्ही हयात आहात. तो दरवर्षी द्यावा लागू शकतो.",
+   "help_en": "It shows that you are alive. It may need to be given every year.",
+   "required": true
+  }
+ ],
+ "rules": [
+  {
+   "id": "R-NAME-MISMATCH",
+   "type": "name_match",
+   "fields": [
+    "name_aadhaar",
+    "name_bank"
+   ],
+   "severity": "high",
+   "mr": "आधारवरील नाव ('{a}') आणि बँक खात्यावरील नाव ('{b}') जुळत नाही. अर्ज नाकारला जाऊ शकतो; बँकेत किंवा आधारमध्ये नाव दुरुस्त करा.",
+   "en": "Aadhaar name ('{a}') and bank name ('{b}') do not match; likely rejection. Correct one of them.",
+   "missing": {
+    "id": "R-MISSING-NAME",
+    "severity": "warn",
+    "mr": "आधार किंवा बँकेवरील नाव दिलेले नाही; दोन्ही नावे तपासा.",
+    "en": "Aadhaar or bank name not provided; please check both."
+   },
+   "spelling": {
+    "id": "R-NAME-SPELLING",
+    "severity": "warn",
+    "mr": "आधारवरील नाव ('{a}') आणि बँकेवरील नाव ('{b}') उच्चारात सारखे आहे पण स्पेलिंग वेगळे आहे. अर्जात बँकेप्रमाणेच नाव लिहा; तपासा.",
+    "en": "Aadhaar name ('{a}') and bank name ('{b}') sound alike but are spelled differently (or in another script). Check both match exactly on the form."
+   },
+   "source": "SAMPLE - NOT OFFICIAL (UNVERIFIED placeholder threshold, not from any government document)",
+   "verified": false
+  },
+  {
+   "id": "R-PEN-AGE",
+   "type": "range",
+   "field": "age",
+   "min": 65,
+   "severity": "high",
+   "mr": "वय {age} वर्षे आहे; या नमुना योजनेसाठी किमान {min} वर्षे (असत्यापित) हवे. पात्रता तपासा.",
+   "en": "Age {age} is below {min} (UNVERIFIED placeholder); check eligibility.",
+   "missing": {
+    "id": "R-PEN-MISSING-AGE",
+    "severity": "warn",
+    "mr": "वय दिलेले नाही.",
+    "en": "Age not provided."
+   },
+   "source": "SAMPLE - NOT OFFICIAL (UNVERIFIED placeholder threshold, not from any government document)",
+   "verified": false
+  },
+  {
+   "id": "R-PEN-INCOME-CAP",
+   "type": "max",
+   "field": "income",
+   "value": 21000,
+   "severity": "high",
+   "mr": "कुटुंबाचे उत्पन्न ₹{income:,} आहे; नमुना मर्यादा ₹{cap:,} (असत्यापित) आहे.",
+   "en": "Family income Rs {income:,} exceeds placeholder cap Rs {cap:,} (UNVERIFIED).",
+   "missing": {
+    "id": "R-PEN-MISSING-INCOME",
+    "severity": "warn",
+    "mr": "उत्पन्न दिलेले नाही.",
+    "en": "Income not provided."
+   },
+   "source": "SAMPLE - NOT OFFICIAL (UNVERIFIED placeholder threshold, not from any government document)",
+   "verified": false
+  },
+  {
+   "id": "R-PEN-AADHAAR-SEED",
+   "type": "required_true",
+   "field": "bank_aadhaar_seeded",
+   "severity": "high",
+   "mr": "बँक खाते आधारशी जोडलेले नाही; पेन्शन जमा होणार नाही. बँकेत जाऊन जोडा.",
+   "en": "Bank account not Aadhaar-seeded; pension cannot be deposited. Link it at the bank.",
+   "source": "SAMPLE - NOT OFFICIAL (UNVERIFIED placeholder threshold, not from any government document)",
+   "verified": false
+  },
+  {
+   "id": "R-PEN-AGE-PROOF",
+   "type": "required_true",
+   "field": "has_age_proof",
+   "severity": "warn",
+   "mr": "वयाचा पुरावा नाही; तहसीलमध्ये कोणता पुरावा चालेल ते विचारा.",
+   "en": "No age proof; ask the Tahsil which proof is accepted.",
+   "source": "SAMPLE - NOT OFFICIAL (UNVERIFIED placeholder threshold, not from any government document)",
+   "verified": false
+  },
+  {
+   "id": "R-PEN-LIVING-CERT",
+   "type": "required_true",
+   "field": "has_living_cert",
+   "severity": "high",
+   "mr": "हयातीचा दाखला नाही; तो काढून घ्या, नाहीतर पेन्शन थांबू शकते.",
+   "en": "Living certificate missing; obtain it or the pension may stop.",
+   "source": "SAMPLE - NOT OFFICIAL (UNVERIFIED placeholder threshold, not from any government document)",
+   "verified": false
+  }
+ ]
+}

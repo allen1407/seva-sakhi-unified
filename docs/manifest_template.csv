@@ -1,0 +1,4 @@
+audio_path,reference,dialect,speaker_id,age_band,gender_optional,device,noise_level,consent_yes
+clips/P01_varhadi_s01.wav,लाडकी बहीण योजनेसाठी अर्ज कसा करायचा?,varhadi,P01,36-50,F,Redmi Note 11,quiet,yes
+clips/P01_varhadi_s13.wav,माझे वय पस्तीस वर्षे आहे.,varhadi,P01,36-50,F,Redmi Note 11,quiet,yes
+clips/P01_varhadi_s35.wav,,varhadi,P01,36-50,F,Redmi Note 11,quiet,yes

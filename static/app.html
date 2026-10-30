@@ -32,9 +32,16 @@
   <div class="glow" style="width:640px;height:640px;left:-240px;top:-60px"></div>
   <div class="wrap">
     <header class="app-head">
+      <div class="headrow">
+      <label class="opsw" id="opSwitch"><input type="checkbox" id="opToggle" role="switch"><span class="sw"></span><span><span class="en">Operator / Anganwadi mode</span><span class="mr">ऑपरेटर / अंगणवाडी मोड</span></span></label>
+      </div>
       <span class="eyebrow"><span class="en">Guided demo · 4 steps</span><span class="mr">मार्गदर्शित डेमो · ४ पावले</span></span>
       <h1 class="h2" style="margin:16px 0 10px"><span class="en">Let's get your application ready.</span><span class="mr">चला, तुमचा अर्ज तयार करूया.</span></h1>
       <p class="lede"><span class="en">Follow the steps on the left. Every instruction has a speaker button, so you can listen in Marathi instead of reading.</span><span class="mr">डावीकडील पावले पाळा. प्रत्येक सूचनेसोबत स्पीकर बटण आहे, त्यामुळे वाचण्याऐवजी मराठीत ऐकता येईल.</span></p>
+      <div class="schemebar" id="schemeBar" hidden>
+        <span class="lab"><span class="en">Scheme</span><span class="mr">योजना</span></span>
+        <div class="seg" id="schemeSeg" role="radiogroup" aria-label="Scheme"></div>
+      </div>
       <div class="badges">
         <span class="badge warn"><svg class="i"><use href="#i-alert"/></svg><span class="en">Sample knowledge base: answers are not official</span><span class="mr">नमुना माहिती: उत्तरे अधिकृत नाहीत</span></span>
         <span class="badge" id="healthBadge"><span class="dotlive"></span><span id="healthText">…</span></span>
@@ -86,6 +93,51 @@
 
         <!-- STEP 3 -->
         <div class="panel" id="p3">
+          <div class="seg modeseg" id="modeSeg" role="tablist" aria-label="How to check">
+            <button role="tab" id="tabTalk" aria-selected="true" aria-controls="talk" data-mode="talk"><svg class="i"><use href="#i-mic"/></svg><span class="en">Talk it through</span><span class="mr">बोलून तपासा</span></button>
+            <button role="tab" id="tabForm" aria-selected="false" aria-controls="manual" data-mode="form"><svg class="i"><use href="#i-doc"/></svg><span class="en">Fill it myself</span><span class="mr">मी स्वतः भरतो/भरते</span></button>
+          </div>
+
+          <div id="talk" role="tabpanel" aria-labelledby="tabTalk">
+            <div class="card"><div class="core">
+              <div class="dstart" id="dStart">
+                <div class="instr"><span class="en">I will ask you a few short questions, one at a time. Answer by voice or by typing. At the end I tell you what could get your form rejected.</span><span class="mr">मी तुम्हाला एकेक छोटे प्रश्न विचारीन. आवाजाने किंवा टाईप करून उत्तर द्या. शेवटी तुमचा अर्ज कशामुळे नाकारला जाऊ शकतो ते सांगीन.</span>
+                  <button class="say" data-say="मी तुम्हाला एकेक छोटे प्रश्न विचारीन. आवाजाने किंवा टाईप करून उत्तर द्या. शेवटी तुमचा अर्ज कशामुळे नाकारला जाऊ शकतो ते सांगीन." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+                <div class="rowbtn" style="margin-top:0"><button class="btn saffron" id="dBegin"><span class="en">Start talking</span><span class="mr">बोलायला सुरू करा</span><span class="ic"><svg class="i"><use href="#i-mic"/></svg></span></button></div>
+              </div>
+              <div class="dmain" id="dMain" hidden>
+                <div class="dprog"><div class="dots" id="dDots" aria-hidden="true"></div><span id="dCount"></span></div>
+                <div class="dq" id="dQ" aria-live="polite" aria-atomic="true">
+                  <div class="mrq marathi-serif" id="dQmr"></div>
+                  <div class="enq" id="dQen"></div>
+                  <p class="dhelp" id="dHelp"></p>
+                </div>
+                <div class="dconfirm" id="dConfirm" hidden>
+                  <div class="cval" id="dVal" aria-live="polite"></div>
+                  <div class="cbtns">
+                    <button class="yn yes" id="dYes"><b>हो</b><small class="en">Yes, correct</small><small class="mr">बरोबर आहे</small></button>
+                    <button class="yn no" id="dNo"><b>नाही</b><small class="en">No, change it</small><small class="mr">बदलायचे आहे</small></button>
+                  </div>
+                </div>
+                <div class="micwrap">
+                  <button class="orb" id="dMic" aria-label="Microphone"><span class="ring"></span><span class="ring r2"></span><svg class="i" style="width:34px;height:34px"><use href="#i-mic"/></svg></button>
+                  <div class="micstat" id="dStat" aria-live="polite"></div>
+                </div>
+                <form class="typed" id="dTyped"><input id="dIn" autocomplete="off" aria-label="Your answer"><button class="btn sm" type="submit"><span class="en">Send</span><span class="mr">पाठवा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button></form>
+                <div class="rowbtn dctl">
+                  <button class="btn ghost sm" id="dRepeat" type="button"><span class="en">Repeat</span><span class="mr">पुन्हा ऐका</span><span class="ic"><svg class="i"><use href="#i-speaker"/></svg></span></button>
+                  <button class="btn ghost sm" id="dBack" type="button"><span class="en">Back</span><span class="mr">मागे</span><span class="ic"><svg class="i"><use href="#i-arrow" style="transform:rotate(-135deg);transform-origin:center"/></svg></span></button>
+                  <button class="btn ghost sm" id="dSkip" type="button"><span class="en">Skip</span><span class="mr">वगळा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button>
+                </div>
+              </div>
+              <div class="ddone" id="dDone" hidden>
+                <div class="rowbtn" style="margin-top:0"><button class="btn ghost" id="dAgain"><span class="en">Check another / start over</span><span class="mr">दुसरा तपासा / पुन्हा सुरू करा</span><span class="ic"><svg class="i"><use href="#i-shield"/></svg></span></button></div>
+              </div>
+              <div class="chat" id="dChat" aria-label="Conversation" role="log"></div>
+            </div></div>
+          </div>
+
+          <div id="manual" role="tabpanel" aria-labelledby="tabForm" hidden>
           <div class="card"><div class="core">
             <div class="instr"><span class="en">Fill in what is on your cards and papers. We compare it with the scheme rules and tell you what could get your form rejected.</span><span class="mr">तुमच्या कार्डवर आणि कागदांवर जे आहे ते भरा. आम्ही ते योजनेच्या नियमांशी तपासतो आणि अर्ज नाकारला जाऊ शकेल असे काय आहे ते सांगतो.</span>
               <button class="say" data-say="तुमच्या कार्डवर आणि कागदांवर जे आहे ते भरा. आम्ही ते योजनेच्या नियमांशी तपासतो आणि अर्ज नाकारला जाऊ शकेल असे काय आहे ते सांगतो." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
@@ -105,6 +157,7 @@
               </div>
             </form>
           </div></div>
+          </div>
           <div id="verdict" aria-live="polite"></div>
         </div>
 
@@ -130,7 +183,12 @@
   </div>
 </main>
 
+<button class="btn saffron nextcit" id="nextCit" hidden><span class="en">Next citizen</span><span class="mr">पुढचा नागरिक</span><span class="ic"><svg class="i"><use href="#i-users"/></svg></span></button>
+<div class="optoast" id="opToast" role="alert" hidden><span id="opToastTxt"></span><button class="btn sm ghost" id="opStay"><span class="en">Stay</span><span class="mr">थांबा</span></button></div>
+<div id="printCard" aria-hidden="true"></div>
+
 <script src="/static/js/common.js"></script>
 <script src="/static/js/app.js"></script>
+<script src="/static/js/extras.js"></script>
 </body>
 </html>

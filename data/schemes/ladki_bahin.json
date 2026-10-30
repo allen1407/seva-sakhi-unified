@@ -1,0 +1,170 @@
+{
+ "id": "ladki_bahin",
+ "name_mr": "माझी लाडकी बहीण योजना",
+ "name_en": "Majhi Ladki Bahin Yojana",
+ "status": "SAMPLE",
+ "disclaimer_mr": "हा फक्त नमुना आहे, अधिकृत माहिती नाही. अचूक नियमांसाठी अंगणवाडी सेविकेकडे किंवा अधिकृत शासन निर्णयात पडताळा करा.",
+ "disclaimer_en": "SAMPLE only, not official. Verify exact rules with your Anganwadi worker or the official Government Resolution.",
+ "knowledge_dir": "data/sources/ladki_bahin",
+ "fields": [
+  {
+   "id": "name_aadhaar",
+   "type": "name",
+   "prompt_mr": "आधार कार्डावर तुमचे नाव कसे लिहिले आहे? ते सांगा.",
+   "prompt_en": "Say your name exactly as written on your Aadhaar card.",
+   "help_mr": "आधार कार्ड हातात घ्या आणि त्यावरचे नाव जसे आहे तसे सांगा.",
+   "help_en": "Hold your Aadhaar card and say the name as printed.",
+   "required": true
+  },
+  {
+   "id": "name_bank",
+   "type": "name",
+   "prompt_mr": "बँकेच्या पासबुकवर तुमचे नाव कसे लिहिले आहे? ते सांगा.",
+   "prompt_en": "Say your name exactly as written in your bank passbook.",
+   "help_mr": "पासबुकच्या पहिल्या पानावर नाव पाहा. आधारवरच्या नावासारखेच असले पाहिजे.",
+   "help_en": "Check the first page of the passbook. It should match the Aadhaar name.",
+   "required": true
+  },
+  {
+   "id": "age",
+   "type": "int",
+   "prompt_mr": "तुमचे वय किती वर्षे आहे?",
+   "prompt_en": "How old are you, in years?",
+   "help_mr": "पूर्ण झालेली वर्षे सांगा. उदाहरण: पस्तीस.",
+   "help_en": "Say your completed years, for example thirty-five.",
+   "required": true,
+   "min": 0,
+   "max": 120
+  },
+  {
+   "id": "income",
+   "type": "amount",
+   "prompt_mr": "तुमच्या कुटुंबाचे वर्षभराचे एकूण उत्पन्न किती रुपये आहे?",
+   "prompt_en": "What is your family's total income for one year, in rupees?",
+   "help_mr": "घरातील सर्वांची वर्षभराची कमाई मिळून सांगा. उदाहरण: एक लाख वीस हजार.",
+   "help_en": "Add up everyone's earnings in the house for a year. Example: one lakh twenty thousand.",
+   "required": true,
+   "min": 0,
+   "max": 100000000
+  },
+  {
+   "id": "has_income_cert",
+   "type": "yesno",
+   "prompt_mr": "तुमच्याकडे उत्पन्नाचा दाखला आहे का? हो किंवा नाही सांगा.",
+   "prompt_en": "Do you have an income certificate? Say yes or no.",
+   "help_mr": "हा दाखला तहसील किंवा सेतू कार्यालयात मिळतो.",
+   "help_en": "You can get it at the Tahsil or Setu office.",
+   "required": true
+  },
+  {
+   "id": "ekyc_done",
+   "type": "yesno",
+   "prompt_mr": "तुम्ही ई-केवायसी केली आहे का? हो किंवा नाही सांगा.",
+   "prompt_en": "Have you completed eKYC? Say yes or no.",
+   "help_mr": "ई-केवायसी म्हणजे आधारने ऑनलाइन ओळख पटवणे. ती केली नसेल तर पैसे थांबू शकतात.",
+   "help_en": "eKYC means confirming your identity online with Aadhaar. Without it, payments may stop.",
+   "required": true
+  },
+  {
+   "id": "bank_dbt_linked",
+   "type": "yesno",
+   "prompt_mr": "तुमचे बँक खाते आधारशी जोडलेले आहे का? हो किंवा नाही सांगा.",
+   "prompt_en": "Is your bank account linked to Aadhaar? Say yes or no.",
+   "help_mr": "खाते जोडलेले आहे का हे बँकेत विचारा. जोडलेले नसेल तर पैसे जमा होत नाहीत.",
+   "help_en": "Ask at the bank if it is linked. If not, money cannot be deposited.",
+   "required": true
+  }
+ ],
+ "rules": [
+  {
+   "id": "R-NAME-MISMATCH",
+   "type": "name_match",
+   "fields": [
+    "name_aadhaar",
+    "name_bank"
+   ],
+   "severity": "high",
+   "mr": "आधारवरील नाव ('{a}') आणि बँक खात्यावरील नाव ('{b}') जुळत नाही. अर्ज नाकारला जाऊ शकतो; बँकेत किंवा आधारमध्ये नाव दुरुस्त करा.",
+   "en": "Aadhaar name ('{a}') and bank name ('{b}') do not match; likely rejection. Correct one of them.",
+   "missing": {
+    "id": "R-MISSING-NAME",
+    "severity": "warn",
+    "mr": "आधार किंवा बँकेवरील नाव दिलेले नाही; दोन्ही नावे तपासा.",
+    "en": "Aadhaar or bank name not provided; please check both."
+   },
+   "spelling": {
+    "id": "R-NAME-SPELLING",
+    "severity": "warn",
+    "mr": "आधारवरील नाव ('{a}') आणि बँकेवरील नाव ('{b}') उच्चारात सारखे आहे पण स्पेलिंग वेगळे आहे. अर्जात बँकेप्रमाणेच नाव लिहा; तपासा.",
+    "en": "Aadhaar name ('{a}') and bank name ('{b}') sound alike but are spelled differently (or in another script). Check both match exactly on the form."
+   },
+   "source": "SAMPLE - NOT OFFICIAL (unverified, third-party news); replace with official GR clause",
+   "verified": false
+  },
+  {
+   "id": "R-AGE-RANGE",
+   "type": "range",
+   "field": "age",
+   "min": 21,
+   "max": 65,
+   "severity": "high",
+   "mr": "वय {age} वर्षे आहे; योजनेची वयोमर्यादा {min} ते {max} वर्षे (असत्यापित) आहे. पात्रता तपासा.",
+   "en": "Age {age} is outside {min}-{max} (unverified); check eligibility.",
+   "missing": {
+    "id": "R-MISSING-AGE",
+    "severity": "warn",
+    "mr": "वय दिलेले नाही.",
+    "en": "Age not provided."
+   },
+   "source": "SAMPLE - NOT OFFICIAL (unverified, third-party news); replace with official GR clause",
+   "verified": false
+  },
+  {
+   "id": "R-INCOME-CAP",
+   "type": "max",
+   "field": "income",
+   "value": 250000,
+   "severity": "high",
+   "mr": "कुटुंबाचे उत्पन्न ₹{income:,} आहे; मर्यादा ₹{cap:,} (असत्यापित) आहे.",
+   "en": "Family income Rs {income:,} exceeds cap Rs {cap:,} (unverified).",
+   "missing": {
+    "id": "R-MISSING-INCOME",
+    "severity": "warn",
+    "mr": "उत्पन्न दिलेले नाही.",
+    "en": "Income not provided."
+   },
+   "source": "SAMPLE - NOT OFFICIAL (unverified, third-party news); replace with official GR clause",
+   "verified": false
+  },
+  {
+   "id": "R-INCOME-CERT",
+   "type": "required_true",
+   "field": "has_income_cert",
+   "severity": "high",
+   "mr": "उत्पन्नाचा दाखला नाही; तो तहसील/सेतू कार्यालयातून काढा.",
+   "en": "Income certificate missing; obtain it before applying.",
+   "source": "SAMPLE - NOT OFFICIAL (unverified, third-party news); replace with official GR clause",
+   "verified": false
+  },
+  {
+   "id": "R-EKYC",
+   "type": "required_true",
+   "field": "ekyc_done",
+   "severity": "high",
+   "mr": "ई-केवायसी पूर्ण नाही; ती न केल्यास हप्ता थांबू शकतो.",
+   "en": "eKYC not completed; payments may be withheld.",
+   "source": "SAMPLE - NOT OFFICIAL (unverified, third-party news); replace with official GR clause",
+   "verified": false
+  },
+  {
+   "id": "R-DBT",
+   "type": "required_true",
+   "field": "bank_dbt_linked",
+   "severity": "high",
+   "mr": "बँक खाते आधारशी जोडलेले (DBT) नाही; पैसे जमा होणार नाहीत. बँकेत जाऊन जोडा.",
+   "en": "Bank account not Aadhaar/DBT-linked; payment will fail. Link it at the bank.",
+   "source": "SAMPLE - NOT OFFICIAL (unverified, third-party news); replace with official GR clause",
+   "verified": false
+  }
+ ]
+}

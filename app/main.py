@@ -5,9 +5,10 @@ from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import bhashini, config, readback as rb, reqlog, retrieval, sarvam, shield, speech
+from . import bhashini, config, dialog_api, postprocess, readback as rb, reqlog, retrieval, sarvam, schemes, shield, speech
 
 app = FastAPI(title="Seva Sakhi")
+app.include_router(dialog_api.router)
 STATIC = Path(__file__).resolve().parent.parent / "static"
 
 CONF_MIN_COVERAGE = 0.6  # share of query words found in top chunk to call the match strong (tune with real data)
@@ -40,8 +41,24 @@ def app_page():
 def health():
     idx = retrieval.get_index()
     return {"status": "ok", "mock_mode": config.mock_mode(), "llm": config.use_llm(),
-            "chunks": idx.N, "sarvam_key_present": bool(config.api_key()),
+            "chunks": idx.N, "schemes": [x["id"] for x in schemes.list_schemes()], "sarvam_key_present": bool(config.api_key()),
             "bhashini_keys_present": bhashini.configured(), "providers": speech.status()}
+
+
+DEFAULT_SCHEME = "ladki_bahin"
+
+
+def _scheme_or_404(scheme_id: str) -> str:
+    try:
+        schemes.get_pack(scheme_id)
+    except KeyError:
+        raise HTTPException(404, f"unknown scheme: {scheme_id}")
+    return scheme_id
+
+
+@app.get("/api/schemes")
+def api_schemes():
+    return schemes.list_schemes()
 
 
 def _confidence(q: str, chunk) -> str:
@@ -54,8 +71,8 @@ def _confidence(q: str, chunk) -> str:
     return "high" if hit / len(qw) >= CONF_MIN_COVERAGE else "low"
 
 
-def answer_question(q: str) -> dict:
-    hits = retrieval.get_index().search(q, k=3)
+def answer_question(q: str, scheme: str = DEFAULT_SCHEME) -> dict:
+    hits = schemes.search(scheme, q, k=3)
     if not hits:
         return {"found": False, "answer": config.NOT_FOUND_MR, "source": None, "chunk_id": None, "checklist": [],
                 "confidence": "low"}
@@ -73,7 +90,9 @@ def answer_question(q: str) -> dict:
 
 
 @app.post("/api/ask")
-async def ask(text: str | None = Form(None), audio: UploadFile | None = File(None)):
+async def ask(text: str | None = Form(None), audio: UploadFile | None = File(None),
+              scheme: str = Form(DEFAULT_SCHEME)):
+    _scheme_or_404(scheme)
     transcript = (text or "").strip()
     used_audio = False
     provider = speech.active()
@@ -87,6 +106,7 @@ async def ask(text: str | None = Form(None), audio: UploadFile | None = File(Non
             raise HTTPException(502, str(e))
         finally:
             del data
+        transcript, _changes = postprocess.correct_transcript(transcript)  # glossary fix-ups; nothing is logged
     if not transcript:
         msg = ("(MOCK) कृपया प्रश्न टाईप करा." if config.mock_mode() and used_audio
                else "कृपया प्रश्न बोला किंवा टाईप करा.")
@@ -94,7 +114,7 @@ async def ask(text: str | None = Form(None), audio: UploadFile | None = File(Non
         return {"transcript": "", "found": False, "answer": msg, "source": None, "chunk_id": None,
                 "checklist": [], "audio_b64": None, "mock": config.mock_mode(), "confidence": "low",
                 "provider": provider}
-    res = answer_question(transcript)
+    res = answer_question(transcript, scheme)
     audio_b64 = None
     try:
         wav, tts_provider = speech.text_to_speech(res["answer"])
@@ -108,8 +128,9 @@ async def ask(text: str | None = Form(None), audio: UploadFile | None = File(Non
 
 
 @app.post("/api/validate")
-def validate(form: dict = Body(...)):
-    flags = shield.validate(form)
+def validate(form: dict = Body(...), scheme: str = DEFAULT_SCHEME):
+    _scheme_or_404(scheme)
+    flags = schemes.validate_form(scheme, form)
     reqlog.log_event("/api/validate", flags=[f["rule_id"] for f in flags])
     return {"ok": not any(f["severity"] == "high" for f in flags), "flags": flags}
 

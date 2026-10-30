@@ -1,0 +1,19 @@
+{
+  "form": {
+    "name_aadhaar": "Kamal Jadhav",
+    "name_bank": "Sita Pawar",
+    "age": 50,
+    "income": 80000,
+    "bank_aadhaar_seeded": false,
+    "has_age_proof": false,
+    "has_living_cert": false
+  },
+  "expected_rule_ids": [
+    "R-NAME-MISMATCH",
+    "R-PEN-AGE",
+    "R-PEN-INCOME-CAP",
+    "R-PEN-AADHAAR-SEED",
+    "R-PEN-AGE-PROOF",
+    "R-PEN-LIVING-CERT"
+  ]
+}

@@ -6,7 +6,7 @@
   const DIG = ['शून्य', 'एक', 'दोन', 'तीन', 'चार', 'पाच', 'सहा', 'सात', 'आठ', 'नऊ'];
   const MDIG = '०१२३४५६७८९';
   const toMr = s => String(s).replace(/\d/g, d => MDIG[d]);
-  const state = { health: null, checklist: [], done: new Set(), step: 1, kind: 'aadhaar', busy: false, lastVerdict: null };
+  const state = { schemes: [], scheme: 'ladki_bahin', health: null, checklist: [], done: new Set(), step: 1, kind: 'aadhaar', busy: false, lastVerdict: null };
   let currentAudio = null, sayBtn = null;
 
   async function api(path, opts) {
@@ -85,11 +85,16 @@
     ['वयाची अट काय आहे?', 'What is the age limit?'],
     ['ई-केवायसी का करावी?', 'Why do eKYC?']
   ];
+  const curScheme = () => state.schemes.find(x => x.id === state.scheme) || null;
+  function currentExamples() {
+    const sc = curScheme(), ex = sc && Array.isArray(sc.examples) ? sc.examples.map(e => Array.isArray(e) ? e : [e.mr || e.q_mr, e.en || e.q_en || '']).filter(e => e[0]) : [];
+    return ex.length ? ex : EXAMPLES;
+  }
   function renderExamples() {
-    $('#examples').innerHTML = EXAMPLES.map((e, i) => `<button class="chipbtn" data-ex="${i}"><span>${e[0]}</span><small>${e[1]}</small></button>`).join('');
+    $('#examples').innerHTML = currentExamples().map((e, i) => `<button class="chipbtn" data-ex="${i}"><span>${esc(e[0])}</span><small>${esc(e[1])}</small></button>`).join('');
   }
   renderExamples();
-  document.addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if (b) ask(EXAMPLES[+b.dataset.ex][0]); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-ex]'); if (b) ask(currentExamples()[+b.dataset.ex][0]); });
   $('#typed').addEventListener('submit', e => { e.preventDefault(); const v = $('#q').value.trim(); if (v) { $('#q').value = ''; ask(v); } });
   function setPlaceholders() {
     $('#q').placeholder = t('Or type your question here', 'किंवा येथे प्रश्न टाईप करा');
@@ -107,6 +112,7 @@
     const wait = bubble('bot thinking', esc(t('Thinking…', 'विचार करत आहे…')));
     try {
       const fd = new FormData(); if (blob) fd.append('audio', blob, 'speech.webm'); else fd.append('text', text);
+      addScheme(fd);
       const r = await api('/api/ask', { method: 'POST', body: fd });
       wait.remove();
       if (blob && r.transcript) { if (me) me.remove(); bubble('me', esc(r.transcript)); }
@@ -130,51 +136,64 @@
   const setStatus = s => { $('#micStatus').textContent = s; };
 
   /* ---------- microphone ---------- */
-  const mic = $('#mic'); let rec = null, stream = null, chunks = [], ctx = null, raf = 0, timer = 0, sr = null;
-  function useBrowserRecognition() { return state.health && state.health.mock_mode; }
   const consent = $('#consent');
   try { if (sessionStorage.getItem('ss-consent')) consent.classList.add('ok'); } catch (e) {}
   $('#agree').addEventListener('click', () => { consent.classList.add('ok'); try { sessionStorage.setItem('ss-consent', '1'); } catch (e) {} });
-  mic.addEventListener('click', async () => {
-    if (!consent.classList.contains('ok')) { consent.scrollIntoView({ behavior: 'smooth', block: 'center' }); return toast(t('Please read and agree first.', 'कृपया आधी वाचा आणि मान्य करा.')); }
-    if (state.busy) return;
-    if (rec || sr) return stopMic();
-    if (useBrowserRecognition()) return startBrowserRecognition();
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch (e) { return toast(t('Microphone blocked. Allow it in the browser, or type your question.', 'माइक बंद आहे. ब्राउझरमध्ये परवानगी द्या, किंवा प्रश्न टाईप करा.')); }
-    chunks = []; rec = new MediaRecorder(stream);
-    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-    rec.onstop = () => { const b = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); cleanupMic(); ask(null, b); };
-    rec.start(); mic.classList.add('rec'); setStatus(t('Listening… press again when done', 'ऐकत आहे… बोलून झाल्यावर पुन्हा दाबा'));
-    meter(stream); timer = setTimeout(stopMic, 25000);
+  function useBrowserRecognition() { return state.health && state.health.mock_mode; }
+  /* Shared recorder: used by the step-1 orb and the dialogue orb. o = { status(msg), guard()->bool, onAudio(blob), onText(str) } */
+  function makeMic(orb, o) {
+    let rec = null, stream = null, chunks = [], ctx = null, raf = 0, timer = 0, sr = null;
+    const live = () => !!(rec || sr);
+    function stop() {
+      if (rec && rec.state !== 'inactive') rec.stop();
+      if (sr) sr.stop();
+      clearTimeout(timer); orb.classList.remove('rec');
+    }
+    function cleanup() {
+      cancelAnimationFrame(raf); if (ctx) ctx.close().catch(() => {}); ctx = null;
+      if (stream) stream.getTracks().forEach(x => x.stop()); stream = null; rec = null; orb.style.removeProperty('--lvl');
+    }
+    function meter(s) {
+      try {
+        ctx = new (window.AudioContext || window.webkitAudioContext)(); const an = ctx.createAnalyser(); an.fftSize = 256;
+        ctx.createMediaStreamSource(s).connect(an); const buf = new Uint8Array(an.frequencyBinCount);
+        (function tick() { an.getByteFrequencyData(buf); const v = buf.reduce((a, b) => a + b, 0) / buf.length / 255; orb.style.setProperty('--lvl', (v * 1.4).toFixed(2)); raf = requestAnimationFrame(tick); })();
+      } catch (e) {}
+    }
+    function startBrowser() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return toast(t('Voice input needs a Bhashini or Sarvam key here. For now, tap an example or type.', 'आवाज-इनपुटसाठी येथे Bhashini किंवा Sarvam की लागते. सध्या उदाहरण निवडा किंवा टाईप करा.'));
+      stopAudio();
+      sr = new SR(); sr.lang = 'mr-IN'; sr.interimResults = false;
+      let heard = '';
+      sr.onresult = e => { heard = [...e.results].map(r => r[0].transcript).join(' '); };
+      sr.onend = () => { sr = null; orb.classList.remove('rec'); if (heard) o.onText(heard); else o.status(''); };
+      sr.onerror = () => { sr = null; orb.classList.remove('rec'); o.status(''); toast(t('Could not hear you. Try again or type.', 'ऐकू आले नाही. पुन्हा प्रयत्न करा किंवा टाईप करा.')); };
+      sr.start(); orb.classList.add('rec'); o.status(t('Listening (browser voice, demo)…', 'ऐकत आहे (ब्राउझर आवाज, डेमो)…'));
+    }
+    orb.addEventListener('click', async () => {
+      if (live()) return stop();
+      if (o.guard && !o.guard()) return;
+      if (useBrowserRecognition()) return startBrowser();
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch (e) { return toast(t('Microphone blocked. Allow it in the browser, or type your question.', 'माइक बंद आहे. ब्राउझरमध्ये परवानगी द्या, किंवा प्रश्न टाईप करा.')); }
+      stopAudio();
+      chunks = []; rec = new MediaRecorder(stream);
+      rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+      rec.onstop = () => { const b = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); cleanup(); o.onAudio(b); };
+      rec.start(); orb.classList.add('rec'); o.status(t('Listening… press again when done', 'ऐकत आहे… बोलून झाल्यावर पुन्हा दाबा'));
+      meter(stream); timer = setTimeout(stop, 25000);
+    });
+    return { stop, live };
+  }
+  makeMic($('#mic'), {
+    status: setStatus,
+    guard: () => {
+      if (!consent.classList.contains('ok')) { consent.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast(t('Please read and agree first.', 'कृपया आधी वाचा आणि मान्य करा.')); return false; }
+      return !state.busy;
+    },
+    onAudio: b => ask(null, b), onText: txt => ask(txt)
   });
-  function stopMic() {
-    if (rec && rec.state !== 'inactive') rec.stop();
-    if (sr) { sr.stop(); }
-    clearTimeout(timer); mic.classList.remove('rec');
-  }
-  function cleanupMic() {
-    cancelAnimationFrame(raf); if (ctx) ctx.close().catch(() => {}); ctx = null;
-    if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; rec = null; mic.style.removeProperty('--lvl');
-  }
-  function meter(s) {
-    try {
-      ctx = new (window.AudioContext || window.webkitAudioContext)(); const an = ctx.createAnalyser(); an.fftSize = 256;
-      ctx.createMediaStreamSource(s).connect(an); const buf = new Uint8Array(an.frequencyBinCount);
-      (function tick() { an.getByteFrequencyData(buf); const v = buf.reduce((a, b) => a + b, 0) / buf.length / 255; mic.style.setProperty('--lvl', (v * 1.4).toFixed(2)); raf = requestAnimationFrame(tick); })();
-    } catch (e) {}
-  }
-  function startBrowserRecognition() {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) return toast(t('Voice input needs a Bhashini or Sarvam key here. For now, tap an example or type.', 'आवाज-इनपुटसाठी येथे Bhashini किंवा Sarvam की लागते. सध्या उदाहरण निवडा किंवा टाईप करा.'));
-    sr = new SR(); sr.lang = 'mr-IN'; sr.interimResults = false;
-    let heard = '';
-    sr.onresult = e => { heard = [...e.results].map(r => r[0].transcript).join(' '); };
-    sr.onend = () => { sr = null; mic.classList.remove('rec'); if (heard) ask(heard); else setStatus(''); };
-    sr.onerror = () => { sr = null; mic.classList.remove('rec'); setStatus(''); toast(t('Could not hear you. Try again or type.', 'ऐकू आले नाही. पुन्हा प्रयत्न करा किंवा टाईप करा.')); };
-    sr.start(); mic.classList.add('rec'); setStatus(t('Listening (browser voice, demo)…', 'ऐकत आहे (ब्राउझर आवाज, डेमो)…'));
-  }
 
   /* ---------- step 2: documents ---------- */
   const DEFAULT_DOCS = ['आधार कार्ड', 'बँक पासबुक (आधारशी जोडलेले)', 'उत्पन्नाचा दाखला', 'रहिवासी दाखला'];
@@ -197,7 +216,7 @@
   });
   $('#loadDocs').addEventListener('click', async () => {
     try {
-      const fd = new FormData(); fd.append('text', 'मला कोणती कागदपत्रे लागतील?');
+      const fd = new FormData(); fd.append('text', 'मला कोणती कागदपत्रे लागतील?'); addScheme(fd);
       const r = await api('/api/ask', { method: 'POST', body: fd });
       state.checklist = (r.checklist && r.checklist.length) ? r.checklist : DEFAULT_DOCS; state.done.clear(); renderDocs();
       speak(state.checklist.join('. '), null);
@@ -217,7 +236,7 @@
     const num = v => v === '' ? null : Number(v);
     const body = { name_aadhaar: f.name_aadhaar.value.trim(), name_bank: f.name_bank.value.trim(), age: num(f.age.value), income: num(f.income.value),
       has_income_cert: f.has_income_cert.checked, ekyc_done: f.ekyc_done.checked, bank_dbt_linked: f.bank_dbt_linked.checked };
-    try { state.lastVerdict = await postJSON('/api/validate', body); renderVerdict(state.lastVerdict); markDone(3); $('#verdict').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    try { state.lastVerdict = await postJSON('/api/validate' + schemeQS(), body); renderVerdict(state.lastVerdict); markDone(3); $('#verdict').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     catch (err) { toast(err.message); }
   });
   function renderVerdict(v) {
@@ -230,7 +249,9 @@
       flags.map(f => {
         const first = t(f.en, f.mr), second = t(f.mr, f.en);
         return `<div class="flagc ${esc(f.severity)}"><span class="sev"><svg class="i"><use href="${f.severity === 'high' ? '#i-alert' : '#i-hash'}"/></svg></span><div style="flex:1"><b>${esc(first)}</b><p>${esc(second)}</p><div class="rid">${esc(f.rule_id)}${f.verified ? '' : ' · ' + esc(t('rule not yet verified', 'नियम अजून पडताळलेला नाही'))}</div></div><button class="say" data-say="${esc(f.mr)}" aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>`;
-      }).join('');
+      }).join('') +
+      `<div class="rowbtn vact"><button class="btn saffron" data-act="print"><span class="en">Save / print my card</span><span class="mr">माझे कार्ड जतन / प्रिंट करा</span><span class="ic"><svg class="i"><use href="#i-doc"/></svg></span></button>` +
+      `<button class="btn ghost" data-act="wa"><span class="en">Share on WhatsApp</span><span class="mr">WhatsApp वर शेअर करा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button></div>`;
   }
 
   /* ---------- step 4: hear numbers ---------- */
@@ -277,6 +298,48 @@
     await speak(r.words, r.audio_b64, btn); clearInterval(step); tiles.forEach(x => x.classList.remove('hl'));
   }
 
+  /* ---------- scheme picker ---------- */
+  const SCHEME_KEY = 'ss-scheme';
+  function addScheme(fd) { if (state.schemes.length) fd.append('scheme', state.scheme); }
+  function schemeQS() { return state.schemes.length ? '?scheme=' + encodeURIComponent(state.scheme) : ''; }
+  const clearHooks = [];
+  function clearAll(full) {
+    stopAudio();
+    state.checklist = []; state.done.clear(); state.lastVerdict = null; state.busy = false;
+    convo.innerHTML = ''; $('#verdict').innerHTML = ''; $$('.stp').forEach(x => x.classList.remove('done'));
+    renderDocs(); renderExamples(); setStatus('');
+    if (full) {
+      $('#shield').reset(); $('#q').value = ''; $('#rbv').value = ''; $('#readout').innerHTML = '';
+      try { sessionStorage.removeItem('ss-consent'); } catch (e) {}
+      consent.classList.remove('ok');
+    }
+    clearHooks.forEach(h => h(!!full));
+  }
+  function renderSchemes() {
+    const bar = $('#schemeBar'), seg = $('#schemeSeg');
+    bar.hidden = state.schemes.length < 1;
+    seg.innerHTML = state.schemes.map(sc => `<button role="radio" aria-checked="${sc.id === state.scheme}" data-scheme="${esc(sc.id)}"><span class="en">${esc(sc.name_en || sc.name_mr)}</span><span class="mr">${esc(sc.name_mr || sc.name_en)}</span>${sc.status === 'SAMPLE' ? '<em class="chip-s">SAMPLE</em>' : ''}</button>`).join('');
+  }
+  function setScheme(id) {
+    if (id === state.scheme) return;
+    state.scheme = id; try { sessionStorage.setItem(SCHEME_KEY, id); } catch (e) {}
+    renderSchemes(); clearAll(false);
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-scheme]'); if (b) setScheme(b.dataset.scheme); });
+  async function loadSchemes() {
+    try {
+      const list = await api('/api/schemes');
+      if (!Array.isArray(list) || !list.length) throw new Error('none');
+      state.schemes = list;
+      let saved = null; try { saved = sessionStorage.getItem(SCHEME_KEY); } catch (e) {}
+      state.scheme = list.some(x => x.id === saved) ? saved : (list.find(x => x.id === 'ladki_bahin') || list[0]).id;
+      renderSchemes(); renderExamples();
+    } catch (e) { state.schemes = []; $('#schemeBar').hidden = true; }
+    document.dispatchEvent(new CustomEvent('schemesready'));
+  }
+
+  window.SSApp = { $, $$, esc, toMr, state, api, postJSON, speak, stopAudio, makeMic, renderVerdict, markDone, go, clearAll, clearHooks, curScheme, schemeQS };
+  loadSchemes();
   loadHealth();
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
 })();

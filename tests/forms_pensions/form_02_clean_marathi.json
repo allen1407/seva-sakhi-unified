@@ -1,0 +1,12 @@
+{
+  "form": {
+    "name_aadhaar": "कमल जाधव",
+    "name_bank": "कमल जाधव",
+    "age": 72,
+    "income": 15000,
+    "bank_aadhaar_seeded": true,
+    "has_age_proof": true,
+    "has_living_cert": true
+  },
+  "expected_rule_ids": []
+}
