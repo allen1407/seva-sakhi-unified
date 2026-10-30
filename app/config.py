@@ -28,11 +28,13 @@ def mock_mode() -> bool:
     # Mock if explicitly requested OR no key is available.
     if os.environ.get("MOCK_MODE", "").strip() in ("1", "true", "True"):
         return True
-    return not api_key()
+    bh = os.environ.get("BHASHINI_USER_ID", "").strip() and os.environ.get("BHASHINI_ULCA_API_KEY", "").strip()
+    return not (api_key() or bh)
 
 
 def use_llm() -> bool:
-    return os.environ.get("USE_LLM", "0").strip() == "1" and not mock_mode()
+    # LLM rephrasing uses Sarvam chat, so it needs the Sarvam key.
+    return os.environ.get("USE_LLM", "0").strip() == "1" and not mock_mode() and bool(api_key())
 
 
 def env(name: str, default: str) -> str:

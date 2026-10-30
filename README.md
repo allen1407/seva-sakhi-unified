@@ -22,6 +22,11 @@ Check: `curl http://localhost:8000/api/health`. Note: PowerShell/curl mangles Ma
 Real mode: put your key in `.env` (`SARVAM_API_KEY=...`) and set `MOCK_MODE=0`. Optional `USE_LLM=1` lets Sarvam chat
 rephrase the retrieved chunk (temperature 0, context-only prompt); default is extractive (safest).
 
+## Frontend (no build step)
+`/` landing page (EN | मराठी toggle, bento, how-it-works, roadmap) and `/app` guided 4-step demo (Ask, Documents, Check form, Hear numbers).
+Files: `static/index.html`, `static/app.html`, `static/css/{site,app}.css`, `static/js/{common,app}.js`. Fonts load from Google Fonts.
+Voice in demo (mock) mode uses the browser's speech recognition and a browser Marathi voice if installed; with a Bhashini or Sarvam key the server does both.
+
 ## Endpoints
 - `GET /api/health`
 - `POST /api/ask` multipart: `text` or `audio` -> `{transcript, found, answer, source, chunk_id, checklist, audio_b64}`
@@ -36,6 +41,20 @@ rephrase the retrieved chunk (temperature 0, context-only prompt); default is ex
 ## Name matching (Rejection Shield)
 Same-script names must match exactly (order/case-insensitive). If one is Devanagari and the other Latin and they sound alike
 (consonant skeleton), it raises a warning (`R-NAME-SPELLING`) instead of a hard mismatch. This is a heuristic, not a transliteration engine.
+
+- `POST /api/speak` `{text}` -> `{audio_b64, mock}` (speak any Marathi text)
+- `/api/ask` also returns `confidence` (high|low: share of query words covered by the top chunk) and `provider`
+- `GET /` landing (static/index.html), `GET /app` (static/app.html), assets under `/static` (404 JSON if a page is missing)
+
+## Speech providers (Sarvam / Bhashini)
+`SPEECH_PROVIDER=auto|bhashini|sarvam` (default auto): Bhashini if `BHASHINI_USER_ID` + `BHASHINI_ULCA_API_KEY` are set,
+else Sarvam if `SARVAM_API_KEY` is set, else mock; if the first fails the other is tried. `MOCK_MODE=1` forces mock.
+`/api/health` reports `providers: {stt, tts}` (names only, never keys). Bhashini flow: config call
+(`POST https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline`, headers `userID`, `ulcaApiKey`), then inference
+at the returned `callbackUrl` with the returned `inferenceApiKey` as `Authorization`. Browser webm/opus audio is converted to
+16 kHz WAV with ffmpeg (PATH or `FFMPEG_PATH`); without ffmpeg Bhashini ASR errors clearly and Sarvam is tried.
+Sources and unconfirmed points are at the top of `app/bhashini.py`. Real Bhashini calls are UNTESTED (mocked tests only).
+Set `MOCK_MODE=0` in `.env` to use real providers.
 
 ## Privacy
 Audio is held in memory only, never written. `logs/requests.jsonl` stores timestamp, endpoint, found/not-found, chunk id and

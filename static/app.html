@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try Seva Sakhi | सेवा सखी</title>
+<script>try{var l=localStorage.getItem('ss-lang');if(l)document.documentElement.lang=l}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/site.css">
+<link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><span class="mark"><svg class="i"><use href="#i-knot"/></svg></span>
+    <span><span class="en">Seva Sakhi</span><span class="mr marathi-serif">सेवा सखी</span><small class="en">Guided demo</small><small class="mr">मार्गदर्शित डेमो</small></span></a>
+  <div class="links">
+    <a href="/"><span class="en">Home</span><span class="mr">मुख्यपृष्ठ</span></a>
+    <a href="/app" aria-current="page"><span class="en">Demo</span><span class="mr">डेमो</span></a>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="mr" aria-pressed="false">मराठी</button></div>
+  <button class="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
+</nav>
+<div class="menu">
+  <a href="/"><span class="en">Home</span><span class="mr">मुख्यपृष्ठ</span></a>
+  <a href="/app"><span class="en">Demo</span><span class="mr">डेमो</span></a>
+</div>
+
+<main class="app-main">
+  <div class="lattice" style="width:760px;height:760px;right:-240px;top:-200px"></div>
+  <div class="glow" style="width:640px;height:640px;left:-240px;top:-60px"></div>
+  <div class="wrap">
+    <header class="app-head">
+      <span class="eyebrow"><span class="en">Guided demo · 4 steps</span><span class="mr">मार्गदर्शित डेमो · ४ पावले</span></span>
+      <h1 class="h2" style="margin:16px 0 10px"><span class="en">Let's get your application ready.</span><span class="mr">चला, तुमचा अर्ज तयार करूया.</span></h1>
+      <p class="lede"><span class="en">Follow the steps on the left. Every instruction has a speaker button, so you can listen in Marathi instead of reading.</span><span class="mr">डावीकडील पावले पाळा. प्रत्येक सूचनेसोबत स्पीकर बटण आहे, त्यामुळे वाचण्याऐवजी मराठीत ऐकता येईल.</span></p>
+      <div class="badges">
+        <span class="badge warn"><svg class="i"><use href="#i-alert"/></svg><span class="en">Sample knowledge base: answers are not official</span><span class="mr">नमुना माहिती: उत्तरे अधिकृत नाहीत</span></span>
+        <span class="badge" id="healthBadge"><span class="dotlive"></span><span id="healthText">…</span></span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="stepper" aria-label="Steps">
+        <button class="stp on" data-go="1"><span class="sn">१</span><span><b><span class="en">Ask</span><span class="mr">विचारा</span></b><small><span class="en">Question by voice</span><span class="mr">आवाजातून प्रश्न</span></small></span></button>
+        <button class="stp" data-go="2"><span class="sn">२</span><span><b><span class="en">Documents</span><span class="mr">कागदपत्रे</span></b><small><span class="en">What to carry</span><span class="mr">काय सोबत न्यायचे</span></small></span></button>
+        <button class="stp" data-go="3"><span class="sn">३</span><span><b><span class="en">Check form</span><span class="mr">अर्ज तपासा</span></b><small><span class="en">Find mistakes first</span><span class="mr">आधी चुका शोधा</span></small></span></button>
+        <button class="stp" data-go="4"><span class="sn">४</span><span><b><span class="en">Hear numbers</span><span class="mr">आकडे ऐका</span></b><small><span class="en">Confirm every digit</span><span class="mr">प्रत्येक अंक तपासा</span></small></span></button>
+        <div class="paisley thin" style="margin-top:8px"></div>
+      </aside>
+
+      <section class="stage">
+
+        <!-- STEP 1 -->
+        <div class="panel on" id="p1">
+          <div class="consent" id="consent"><span class="cico"><svg class="i"><use href="#i-lock"/></svg></span>
+            <div><b><span class="en">Before you start</span><span class="mr">सुरू करण्यापूर्वी</span></b>
+              <p><span class="en">Your voice is not saved. Your question is used only to answer you. Names and numbers are removed before we keep any note for improving the service.</span><span class="mr">तुमचा आवाज साठवला जात नाही. तुमचा प्रश्न फक्त उत्तर देण्यासाठी वापरला जातो. सेवा सुधारण्यासाठी नोंद ठेवण्यापूर्वी नावे व आकडे काढून टाकले जातात.</span></p></div>
+            <button class="say" data-say="तुमचा आवाज साठवला जात नाही. तुमचा प्रश्न फक्त उत्तर देण्यासाठी वापरला जातो. सेवा सुधारण्यासाठी नोंद ठेवण्यापूर्वी नावे व आकडे काढून टाकले जातात." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button>
+            <button class="btn sm" id="agree"><span class="en">I agree</span><span class="mr">मला मान्य आहे</span><span class="ic"><svg class="i"><use href="#i-check"/></svg></span></button></div>
+          <div class="card"><div class="core">
+            <div class="instr"><span class="en">Press the big microphone and ask your question in Marathi. Press it again when you finish. Or tap an example.</span><span class="mr">मोठे माइक बटण दाबा आणि मराठीत प्रश्न विचारा. बोलून झाल्यावर पुन्हा दाबा. किंवा एखादे उदाहरण निवडा.</span>
+              <button class="say" data-say="मोठे माइक बटण दाबा आणि मराठीत प्रश्न विचारा. बोलून झाल्यावर पुन्हा दाबा. किंवा एखादे उदाहरण निवडा." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+            <div class="micwrap">
+              <button class="orb" id="mic" aria-label="Microphone"><span class="ring"></span><span class="ring r2"></span><svg class="i" style="width:34px;height:34px"><use href="#i-mic"/></svg></button>
+              <div class="micstat" id="micStatus" aria-live="polite"></div>
+            </div>
+            <div class="examples" id="examples"></div>
+            <form class="typed" id="typed"><input id="q" autocomplete="off" aria-label="Question"><button class="btn sm" type="submit"><span class="en">Ask</span><span class="mr">विचारा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button></form>
+          </div></div>
+          <div class="convo" id="convo" aria-live="polite"></div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="panel" id="p2">
+          <div class="card"><div class="core">
+            <div class="instr"><span class="en">These are the documents to carry. Tick each one when you have it ready.</span><span class="mr">ही कागदपत्रे सोबत न्यायची आहेत. प्रत्येक तयार झाल्यावर टिक करा.</span>
+              <button class="say" data-say="ही कागदपत्रे सोबत न्यायची आहेत. प्रत्येक तयार झाल्यावर टिक करा." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+            <div class="progress"><div class="bar"><i id="docBar"></i></div><span id="docCount"></span></div>
+            <ul class="docs" id="docs"></ul>
+            <div class="rowbtn"><button class="btn ghost sm" id="loadDocs"><span class="en">Load document list</span><span class="mr">कागदपत्रांची यादी आणा</span><span class="ic"><svg class="i"><use href="#i-doc"/></svg></span></button>
+              <button class="btn sm" data-go="3"><span class="en">Next: check my form</span><span class="mr">पुढे: अर्ज तपासा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button></div>
+          </div></div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="panel" id="p3">
+          <div class="card"><div class="core">
+            <div class="instr"><span class="en">Fill in what is on your cards and papers. We compare it with the scheme rules and tell you what could get your form rejected.</span><span class="mr">तुमच्या कार्डवर आणि कागदांवर जे आहे ते भरा. आम्ही ते योजनेच्या नियमांशी तपासतो आणि अर्ज नाकारला जाऊ शकेल असे काय आहे ते सांगतो.</span>
+              <button class="say" data-say="तुमच्या कार्डवर आणि कागदांवर जे आहे ते भरा. आम्ही ते योजनेच्या नियमांशी तपासतो आणि अर्ज नाकारला जाऊ शकेल असे काय आहे ते सांगतो." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+            <form class="form" id="shield">
+              <label><span class="lab"><span class="en">Name on Aadhaar</span><span class="mr">आधारवरील नाव</span></span><input name="name_aadhaar" autocomplete="off"><small><span class="en">Write it exactly as printed on your Aadhaar card.</span><span class="mr">आधार कार्डवर जसे छापले आहे तसेच लिहा.</span></small></label>
+              <label><span class="lab"><span class="en">Name in bank passbook</span><span class="mr">बँक पासबुकमधील नाव</span></span><input name="name_bank" autocomplete="off"><small><span class="en">Exactly as in your passbook. Spelling must match Aadhaar.</span><span class="mr">पासबुकमध्ये जसे आहे तसेच. स्पेलिंग आधारशी जुळले पाहिजे.</span></small></label>
+              <label><span class="lab"><span class="en">Your age</span><span class="mr">तुमचे वय</span></span><input name="age" type="number" min="0" max="120" inputmode="numeric"><small><span class="en">In completed years.</span><span class="mr">पूर्ण झालेल्या वर्षांत.</span></small></label>
+              <label><span class="lab"><span class="en">Family income per year (₹)</span><span class="mr">कुटुंबाचे वार्षिक उत्पन्न (₹)</span></span><input name="income" type="number" min="0" inputmode="numeric"><small><span class="en">Add up what everyone in the family earns in one year.</span><span class="mr">कुटुंबातील सर्वांची वर्षभराची कमाई मिळवा.</span></small></label>
+              <div class="toggles">
+                <label class="tg"><input type="checkbox" name="has_income_cert"><span class="sw"></span><span><span class="en">I have an income certificate</span><span class="mr">माझ्याकडे उत्पन्नाचा दाखला आहे</span></span></label>
+                <label class="tg"><input type="checkbox" name="ekyc_done"><span class="sw"></span><span><span class="en">I have completed eKYC</span><span class="mr">मी ई-केवायसी पूर्ण केली आहे</span></span></label>
+                <label class="tg"><input type="checkbox" name="bank_dbt_linked"><span class="sw"></span><span><span class="en">My bank account is linked to Aadhaar (DBT)</span><span class="mr">माझे बँक खाते आधारशी जोडलेले आहे (DBT)</span></span></label>
+              </div>
+              <div class="rowbtn">
+                <button class="btn saffron" type="submit"><span class="en">Check my form</span><span class="mr">माझा अर्ज तपासा</span><span class="ic"><svg class="i"><use href="#i-shield"/></svg></span></button>
+                <button class="btn ghost sm" type="button" id="sample"><span class="en">Load a problem example</span><span class="mr">अडचणीचे उदाहरण भरा</span><span class="ic"><svg class="i"><use href="#i-doc"/></svg></span></button>
+              </div>
+            </form>
+          </div></div>
+          <div id="verdict" aria-live="polite"></div>
+        </div>
+
+        <!-- STEP 4 -->
+        <div class="panel" id="p4">
+          <div class="card"><div class="core">
+            <div class="instr"><span class="en">One wrong digit can sink a form. Type a number and we read it back in Marathi words, so you can confirm it digit by digit.</span><span class="mr">एकच चुकीचा अंक अर्ज बिघडवू शकतो. आकडा टाईप करा; आम्ही तो मराठी शब्दांत वाचून दाखवतो, म्हणजे तुम्ही अंक न् अंक तपासू शकाल.</span>
+              <button class="say" data-say="एकच चुकीचा अंक अर्ज बिघडवू शकतो. आकडा टाईप करा; आम्ही तो मराठी शब्दांत वाचून दाखवतो, म्हणजे तुम्ही अंक न् अंक तपासू शकाल." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+            <div class="tabs" role="tablist">
+              <button class="tab on" data-kind="aadhaar"><span class="en">Aadhaar number</span><span class="mr">आधार क्रमांक</span></button>
+              <button class="tab" data-kind="amount"><span class="en">Amount</span><span class="mr">रक्कम</span></button>
+              <button class="tab" data-kind="date"><span class="en">Date</span><span class="mr">तारीख</span></button>
+            </div>
+            <form class="typed" id="rb"><input id="rbv" autocomplete="off" inputmode="numeric" aria-label="Number">
+              <button class="btn sm saffron" type="submit"><span class="en">Read it to me</span><span class="mr">मला वाचून दाखवा</span><span class="ic"><svg class="i"><use href="#i-speaker"/></svg></span></button></form>
+            <small class="hint" id="rbHint"></small>
+            <div class="readout" id="readout" aria-live="polite"></div>
+          </div></div>
+        </div>
+
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>

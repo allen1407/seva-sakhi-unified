@@ -1,121 +1,265 @@
 <!doctype html>
-<html lang="mr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>सेवा सखी</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seva Sakhi | सेवा सखी</title>
+<meta name="description" content="A Marathi voice layer for government schemes: ask by voice, get sourced answers, fix form mistakes before rejection.">
+<script>try{var l=localStorage.getItem('ss-lang');if(l)document.documentElement.lang=l}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/site.css">
 <style>
-  body{font-family:"Noto Sans Devanagari","Nirmala UI",sans-serif;margin:0;background:#fff8ee;color:#222;font-size:22px}
-  main{max-width:720px;margin:auto;padding:16px}
-  h1{margin:.2em 0}
-  .consent{background:#fff3cd;border:2px solid #e0a800;border-radius:12px;padding:12px;font-size:20px}
-  button{font-size:26px;padding:18px 24px;border-radius:16px;border:0;background:#2e7d32;color:#fff;width:100%;margin:10px 0}
-  button.rec{background:#c62828}
-  button.sec{background:#1565c0;font-size:20px;padding:12px}
-  input,select,textarea{font-size:22px;padding:10px;width:100%;box-sizing:border-box;margin:4px 0}
-  .card{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 4px #0003}
-  .src{font-size:16px;color:#555}
-  .high{color:#b71c1c}.warn{color:#e65100}
-  label{display:block;margin-top:8px}
+.hero{position:relative;min-height:100dvh;display:flex;align-items:center;padding:130px 0 80px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;position:relative;z-index:1}
+.hero h1{margin:22px 0 22px}
+.hero h1 em{font-style:normal;background:linear-gradient(120deg,#F59A3C,#D9480F);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.proof{display:flex;gap:22px;flex-wrap:wrap;margin-top:40px;font-size:13px;color:var(--muted)}
+.proof b{color:var(--ink);font-size:20px;display:block;letter-spacing:-.02em}
+.phone{max-width:390px;margin-left:auto;animation:float 7s var(--ease) infinite}
+.phone .core{padding:22px}
+.bub{padding:14px 16px;border-radius:20px;font-size:15px;line-height:1.5}
+.bub.me{background:var(--ink);color:#fff;border-bottom-right-radius:6px;margin-left:34px}
+.bub.bot{background:#F4F5F9;border-bottom-left-radius:6px;margin-right:34px}
+.src{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 10px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-size:12px;font-weight:700}
+.flag{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:600}
+.microw{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.micdot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#F59A3C,#EA730C);color:#fff}
+.strip{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:26px 0;color:var(--muted);font-size:14px;font-weight:600}
+.strip span{padding:8px 16px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.story{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+.journey{display:grid;gap:14px;position:relative}
+.stop{display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:center;padding:16px 18px;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.stop .n{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(15,18,38,.05)}
+.stop.bad{background:var(--bad-soft);box-shadow:0 0 0 1px rgba(180,35,24,.15)}.stop.bad .n{background:#fff;color:var(--bad)}
+.stop.good{background:var(--ok-soft);box-shadow:0 0 0 1px rgba(22,121,76,.18)}.stop.good .n{background:#fff;color:var(--ok)}
+.stop b{display:block;font-size:15px}.stop span{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;margin-top:14px;font-size:12px;color:var(--faint);padding:4px 10px;border-radius:999px;background:rgba(15,18,38,.05)}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:56px}
+.b7{grid-column:span 7}.b5{grid-column:span 5}.b4{grid-column:span 4}.b12{grid-column:span 12}
+.dialects{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.dialects span{padding:6px 12px;border-radius:999px;background:rgba(15,18,38,.05);font-size:13px;font-weight:600}
+.big-wave{margin-top:22px;height:84px}.big-wave i{width:6px}
+.digits{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.digits div{padding:8px 10px;border-radius:12px;background:var(--saffron-soft);text-align:center;font-size:12px;color:var(--saffron-ink);min-width:48px}
+.digits b{display:block;font-size:20px;color:var(--ink);letter-spacing:.02em}
+.mini li{list-style:none;display:flex;gap:10px;align-items:center;padding:8px 0;font-size:14px;border-bottom:1px dashed var(--line)}
+.mini li:last-child{border:0}
+.mini .ok{color:var(--ok)}.mini .bad{color:var(--bad)}
+.people{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.people>div{flex:1 1 260px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:64px;position:relative}
+.steps::before{content:"";position:absolute;top:31px;left:8%;right:8%;border-top:2px dashed rgba(122,31,46,.25)}
+.step{position:relative;text-align:left}
+.step .num{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 1px var(--line),0 16px 30px -14px rgba(15,18,38,.3);
+  font-weight:800;font-size:20px;color:#C85F00;margin-bottom:18px;position:relative}
+.step h3{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.step p{color:var(--muted);font-size:15px}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:56px;justify-content:center}
+.chain span{padding:10px 16px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--line);font-size:14px;font-weight:600}
+.chain i{color:var(--saffron);font-style:normal;font-weight:800}
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.road .core{padding:24px}.road h3{margin-top:10px;font-size:18px}
+.road ul{margin-top:10px;padding-left:18px;color:var(--muted);font-size:14px;display:grid;gap:4px}
+.pillnow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--ok)}
+.pillnext{color:#C85F00}.pilllater{color:var(--faint)}
+.finale{text-align:center;overflow:hidden}
+.finale .h2{max-width:20ch;margin:20px auto}
+footer{padding:36px 0 56px;text-align:center;color:var(--faint);font-size:13px}
+@media(max-width:900px){
+  .hero .wrap,.story{grid-template-columns:1fr;gap:40px}.phone{margin:0 auto}
+  .bento{grid-template-columns:1fr}.b7,.b5,.b4,.b12{grid-column:auto}
+  .steps{grid-template-columns:1fr 1fr}.steps::before{display:none}.road{grid-template-columns:1fr}
+}
+@media(max-width:560px){.steps{grid-template-columns:1fr}.hero{padding-top:110px}}
 </style>
 </head>
-<body><main>
-<h1>🙏 सेवा सखी</h1>
-<p>लाडकी बहीण योजनेबद्दल तुमचा प्रश्न विचारा.</p>
-<div class="consent" id="consent">
-  <b>संमती:</b> तुमचा आवाज साठवला जात नाही. तुमचा प्रश्न फक्त उत्तर देण्यासाठी वापरला जातो; नावे व आकडे काढून टाकून फक्त सुधारणेसाठी नोंद ठेवली जाते.
-  <button class="sec" id="agree">मला मान्य आहे</button>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><span class="mark"><svg class="i"><use href="#i-knot"/></svg></span>
+    <span><span class="en">Seva Sakhi</span><span class="mr marathi-serif">सेवा सखी</span><small class="en">Marathi voice for schemes</small><small class="mr">योजनांसाठी मराठी आवाज</small></span></a>
+  <div class="links">
+    <a href="#features"><span class="en">Features</span><span class="mr">वैशिष्ट्ये</span></a>
+    <a href="#story"><span class="en">Why</span><span class="mr">कशासाठी</span></a>
+    <a href="#how"><span class="en">How it works</span><span class="mr">कसे चालते</span></a>
+    <a href="#trust"><span class="en">Roadmap</span><span class="mr">पुढची वाटचाल</span></a>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="mr" aria-pressed="false">मराठी</button></div>
+  <a class="btn sm saffron" href="/app"><span class="en">Try the demo</span><span class="mr">डेमो वापरा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></a>
+  <button class="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
+</nav>
+<div class="menu" aria-hidden="false">
+  <a href="#features"><span class="en">Features</span><span class="mr">वैशिष्ट्ये</span></a>
+  <a href="#story"><span class="en">Why</span><span class="mr">कशासाठी</span></a>
+  <a href="#how"><span class="en">How it works</span><span class="mr">कसे चालते</span></a>
+  <a href="#trust"><span class="en">Roadmap</span><span class="mr">पुढची वाटचाल</span></a>
+  <a href="/app"><span class="en">Try the demo</span><span class="mr">डेमो वापरा</span></a>
 </div>
 
-<section id="app" hidden>
-  <button id="mic">🎤 बोलण्यासाठी दाबा</button>
-  <textarea id="q" rows="2" placeholder="किंवा येथे प्रश्न टाईप करा"></textarea>
-  <button class="sec" id="send">प्रश्न विचारा</button>
-  <div class="card" id="ans" hidden></div>
-  <audio id="player" controls hidden></audio>
-
-  <h2>आकडे वाचून पाहा</h2>
-  <div class="card">
-    <select id="rk"><option value="auto">आपोआप</option><option value="aadhaar">आधार</option>
-      <option value="amount">रक्कम</option><option value="date">तारीख</option></select>
-    <input id="rv" placeholder="उदा. 123456789012 / 250000 / 15/06/2025">
-    <button class="sec" id="rb">वाचून दाखवा</button>
-    <div id="rout"></div>
+<header class="hero">
+  <div class="lattice" style="width:900px;height:900px;right:-260px;top:-220px"></div>
+  <div class="glow" style="width:720px;height:720px;left:-260px;top:-120px"></div>
+  <div class="glow rose" style="width:620px;height:620px;right:-100px;bottom:-200px"></div>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow reveal"><span class="en">Seva First Innovation Challenge 2026</span><span class="mr">सेवा फर्स्ट इनोव्हेशन चॅलेंज २०२६</span></span>
+      <h1 class="display reveal" style="--d:1">
+        <span class="en">Government schemes, in <em>the language you speak.</em></span>
+        <span class="mr">सरकारी योजना, <em>तुमच्याच भाषेत.</em></span>
+      </h1>
+      <p class="lede reveal" style="--d:2">
+        <span class="en">Seva Sakhi is a Marathi voice layer for government schemes. Ask by voice, get answers from official sources, and fix form mistakes before they get your application rejected.</span>
+        <span class="mr">सेवा सखी ही सरकारी योजनांसाठी मराठी आवाजाची साथ आहे. बोलून विचारा, अधिकृत स्रोतातून उत्तर मिळवा आणि अर्ज नाकारला जाण्याआधीच चुका दुरुस्त करा.</span>
+      </p>
+      <div class="cta reveal" style="--d:3">
+        <a class="btn saffron" href="/app"><span class="en">Try the demo</span><span class="mr">डेमो वापरून पाहा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></a>
+        <a class="btn ghost" href="#how"><span class="en">See how it works</span><span class="mr">कसे चालते ते पाहा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></a>
+      </div>
+      <div class="proof reveal" style="--d:4">
+        <div><b>मराठी</b><span class="en">voice in, voice out</span><span class="mr">बोला आणि ऐका</span></div>
+        <div><b>0</b><span class="en">recordings stored</span><span class="mr">आवाज साठवले जात नाहीत</span></div>
+        <div><b>1</b><span class="en">source for every answer</span><span class="mr">प्रत्येक उत्तराला स्रोत</span></div>
+      </div>
+    </div>
+    <div class="phone card reveal" style="--d:2" aria-hidden="true"><div class="core">
+      <div class="microw"><span class="micdot"><svg class="i"><use href="#i-mic"/></svg></span>
+        <div class="wave"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i></div></div>
+      <div class="bub me">कुटुंबाच्या उत्पन्नाची मर्यादा किती आहे?</div>
+      <div class="bub bot" style="margin-top:12px">कुटुंबाचे वार्षिक उत्पन्न २.५ लाख रुपयांपेक्षा जास्त नसावे. उत्पन्नाचा दाखला लागू शकतो.
+        <div class="src"><svg class="i" style="width:14px;height:14px"><use href="#i-book"/></svg><span class="en">Source: scheme GR</span><span class="mr">स्रोत: योजनेचा शासन निर्णय</span></div></div>
+      <div class="flag"><svg class="i"><use href="#i-alert"/></svg><span class="en">Rejection Shield: Aadhaar and bank name are spelled differently. Fix before you submit.</span><span class="mr">रिजेक्शन शील्ड: आधार आणि बँकेवरील नावाचे स्पेलिंग वेगळे आहे. अर्ज देण्याआधी दुरुस्त करा.</span></div>
+    </div></div>
   </div>
+</header>
 
-  <h2>रिजेक्शन शील्ड (अर्ज तपासणी)</h2>
-  <div class="card">
-    <label>आधारवरील नाव<input id="f_na"></label>
-    <label>बँकेवरील नाव<input id="f_nb"></label>
-    <label>वय<input id="f_age" type="number"></label>
-    <label>कुटुंबाचे वार्षिक उत्पन्न (₹)<input id="f_inc" type="number"></label>
-    <label><input type="checkbox" id="f_cert" style="width:auto"> उत्पन्नाचा दाखला आहे</label>
-    <label><input type="checkbox" id="f_ekyc" style="width:auto"> ई-केवायसी झाली</label>
-    <label><input type="checkbox" id="f_dbt" style="width:auto"> बँक खाते आधारशी जोडलेले (DBT)</label>
-    <button class="sec" id="chk">तपासा</button>
-    <div id="vout"></div>
+<div class="paisley"></div>
+<div class="wrap"><div class="strip reveal">
+  <span class="en">Speech by Bhashini and Sarvam</span><span class="mr">आवाज: भाषिणी आणि सर्वम</span>
+  <span class="en">Answers from verified scheme documents</span><span class="mr">उत्तरे पडताळलेल्या कागदपत्रांतून</span>
+  <span class="en">Built for Anganwadi and Setu Kendra staff</span><span class="mr">अंगणवाडी व सेतू केंद्रासाठी</span>
+</div></div>
+
+<section class="sec" id="story">
+  <div class="wrap story">
+    <div>
+      <span class="eyebrow reveal"><span class="en">Why we built it</span><span class="mr">आम्ही हे का बनवले</span></span>
+      <h2 class="h2 reveal" style="margin:18px 0 18px;--d:1"><span class="en">Sunita's third trip to the Setu Kendra.</span><span class="mr">सुनीताची सेतू केंद्राची तिसरी फेरी.</span></h2>
+      <p class="lede reveal" style="--d:2">
+        <span class="en">Sunita, 47, can read a little but finds forms hard. She went twice to apply for a monthly benefit and paid an agent each time. Her form was rejected: her name on Aadhaar was spelled differently from her bank account. Nobody had told her.</span>
+        <span class="mr">सुनीता, ४७, थोडेफार वाचू शकते, पण अर्ज वाचणे तिला कठीण जाते. मासिक लाभासाठी ती दोनदा गेली आणि प्रत्येक वेळी एजंटला पैसे दिले. तिचा अर्ज नाकारला गेला; आधारवरील नाव आणि बँक खात्यावरील नावाचे स्पेलिंग वेगळे होते. हे तिला कोणीच सांगितले नव्हते.</span>
+      </p>
+      <span class="tag reveal" style="--d:3"><span class="en">An illustrative story, not a real case</span><span class="mr">एक काल्पनिक उदाहरण, खरी घटना नाही</span></span>
+    </div>
+    <div class="journey">
+      <div class="stop reveal"><span class="n"><svg class="i"><use href="#i-home"/></svg></span><div><b><span class="en">Leaves home, nine kilometres away</span><span class="mr">घरून निघते, नऊ किलोमीटर दूर</span></b><span><span class="en">First visit: the agent fills the form</span><span class="mr">पहिली फेरी: एजंट अर्ज भरतो</span></span></div></div>
+      <div class="stop reveal" style="--d:1"><span class="n"><svg class="i"><use href="#i-pin"/></svg></span><div><b><span class="en">Second visit, second fee</span><span class="mr">दुसरी फेरी, पुन्हा पैसे</span></b><span><span class="en">Documents rechecked, status unclear</span><span class="mr">कागदपत्रे पुन्हा तपासली, स्थिती अस्पष्ट</span></span></div></div>
+      <div class="stop bad reveal" style="--d:2"><span class="n"><svg class="i"><use href="#i-x"/></svg></span><div><b><span class="en">Rejected over a spelling</span><span class="mr">स्पेलिंगमुळे अर्ज नाकारला</span></b><span><span class="en">A month of benefit lost</span><span class="mr">एका महिन्याचा लाभ गेला</span></span></div></div>
+      <div class="stop good reveal" style="--d:3"><span class="n"><svg class="i"><use href="#i-shield"/></svg></span><div><b><span class="en">With Seva Sakhi: caught at home</span><span class="mr">सेवा सखीसोबत: घरातच पकडले</span></b><span><span class="en">She hears the problem in Marathi and fixes it first</span><span class="mr">ती समस्या मराठीत ऐकते आणि आधीच दुरुस्त करते</span></span></div></div>
+    </div>
   </div>
 </section>
 
-<p class="src">नमुना आवृत्ती: उत्तरे अधिकृत शासन निर्णयातून पडताळलेली नसू शकतात.</p>
-</main>
-<script>
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-try { if (localStorage.getItem("consent") === "1") show(); } catch(e) {}
-$("agree").onclick = () => { try { localStorage.setItem("consent","1"); } catch(e) {} show(); };
-function show(){ $("consent").hidden = true; $("app").hidden = false; }
+<section class="sec" id="features" style="padding-top:0">
+  <div class="wrap">
+    <span class="eyebrow reveal"><span class="en">What it does</span><span class="mr">काय करते</span></span>
+    <h2 class="h2 reveal" style="margin-top:18px;max-width:18ch;--d:1"><span class="en">A voice layer on top of the scheme you already know.</span><span class="mr">तुम्हाला माहीत असलेल्या योजनेवरचा आवाजाचा थर.</span></h2>
+    <div class="bento">
+      <div class="card b7 reveal"><div class="core">
+        <div class="ico"><svg class="i"><use href="#i-wave"/></svg></div>
+        <h3><span class="en">Speak in Marathi. Be understood.</span><span class="mr">मराठीत बोला. समजून घेतले जाईल.</span></h3>
+        <p><span class="en">Ask in your own words. Marathi speech recognition from Bhashini and Sarvam, with a dialect benchmark in progress.</span><span class="mr">तुमच्या शब्दांत विचारा. भाषिणी आणि सर्वम यांच्या मराठी वाक्-ओळखीवर आधारित; बोलींसाठी चाचणी सुरू आहे.</span></p>
+        <div class="wave big-wave"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i></div>
+        <div class="dialects"><span>वऱ्हाडी</span><span>मराठवाडी</span><span>कोकणी</span><span>अहिराणी</span><span>प्रमाण मराठी</span></div>
+      </div></div>
+      <div class="card b5 reveal" style="--d:1"><div class="core">
+        <div class="ico green"><svg class="i"><use href="#i-book"/></svg></div>
+        <h3><span class="en">Every answer shows its source.</span><span class="mr">प्रत्येक उत्तरासोबत स्रोत.</span></h3>
+        <p><span class="en">Answers come only from scheme documents. No source found? It says so and points you to your Anganwadi sevika.</span><span class="mr">उत्तरे फक्त योजनेच्या कागदपत्रांवरून. स्रोत सापडला नाही तर तसे सांगते आणि अंगणवाडी सेविकेकडे पाठवते.</span></p>
+        <div class="src" style="margin-top:18px"><svg class="i" style="width:14px;height:14px"><use href="#i-book"/></svg><span class="en">Source shown with the answer</span><span class="mr">उत्तरासोबत स्रोत दिसतो</span></div>
+      </div></div>
+      <div class="card b4 reveal"><div class="core">
+        <div class="ico"><svg class="i"><use href="#i-shield"/></svg></div>
+        <h3><span class="en">Rejection Shield</span><span class="mr">रिजेक्शन शील्ड</span></h3>
+        <p><span class="en">Catches name mismatches, missing certificates and eKYC gaps before you submit.</span><span class="mr">अर्ज देण्याआधीच नावातील फरक, न मिळालेले दाखले आणि ई-केवायसीची कमतरता पकडते.</span></p>
+        <ul class="mini" style="margin-top:14px">
+          <li class="ok"><svg class="i"><use href="#i-check"/></svg><span class="en">Age in range</span><span class="mr">वय योग्य</span></li>
+          <li class="bad"><svg class="i"><use href="#i-alert"/></svg><span class="en">Name spelled differently</span><span class="mr">नावाचे स्पेलिंग वेगळे</span></li>
+          <li class="bad"><svg class="i"><use href="#i-alert"/></svg><span class="en">eKYC not done</span><span class="mr">ई-केवायसी बाकी</span></li>
+        </ul>
+      </div></div>
+      <div class="card b4 reveal" style="--d:1"><div class="core">
+        <div class="ico ink"><svg class="i"><use href="#i-hash"/></svg></div>
+        <h3><span class="en">Numbers, read back</span><span class="mr">आकडे, वाचून दाखवले</span></h3>
+        <p><span class="en">Aadhaar digits and amounts are spoken back in Marathi words, so one wrong digit never slips through.</span><span class="mr">आधार क्रमांक आणि रक्कम मराठी शब्दांत वाचून दाखवते; एक चुकीचा अंकही सुटत नाही.</span></p>
+        <div class="digits"><div><b>१२३४</b>एक दोन तीन चार</div><div><b>५६७८</b>पाच सहा सात आठ</div></div>
+      </div></div>
+      <div class="card b4 reveal" style="--d:2"><div class="core">
+        <div class="ico green"><svg class="i"><use href="#i-lock"/></svg></div>
+        <h3><span class="en">Private by design</span><span class="mr">गोपनीयतेसाठी बनवलेले</span></h3>
+        <p><span class="en">No voice recordings are stored. Consent is asked in Marathi. Personal numbers are masked in logs.</span><span class="mr">आवाज साठवला जात नाही. संमती मराठीत विचारली जाते. वैयक्तिक आकडे नोंदींमध्ये लपवले जातात.</span></p>
+      </div></div>
+      <div class="card b12 reveal"><div class="core">
+        <div class="people">
+          <div><div class="ico"><svg class="i"><use href="#i-users"/></svg></div>
+            <h3><span class="en">Works through people who are already there.</span><span class="mr">आधीपासून असलेल्या माणसांच्या मदतीने चालते.</span></h3>
+            <p><span class="en">An Anganwadi sevika or a Setu Kendra operator can use it on any phone with the citizen beside them. No new staff, no new hardware.</span><span class="mr">अंगणवाडी सेविका किंवा सेतू केंद्र चालक कोणत्याही फोनवर, नागरिक शेजारी बसून, हे वापरू शकतात. नवीन कर्मचारी नाहीत, नवीन उपकरणे नाहीत.</span></p></div>
+          <div><a class="btn" href="/app"><span class="en">Open the guided demo</span><span class="mr">मार्गदर्शित डेमो उघडा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></a></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
 
-function play(b64){
-  if(!b64) return;
-  const p = $("player"); p.src = "data:audio/wav;base64," + b64; p.hidden = false; p.play().catch(()=>{});
-}
-function render(r){
-  let h = `<p><b>प्रश्न:</b> ${esc(r.transcript)}</p><p>${esc(r.answer).replace(/\n/g,"<br>")}</p>`;
-  if(r.checklist && r.checklist.length) h += "<b>कागदपत्रे:</b><ul>" + r.checklist.map(x=>`<li>${esc(x)}</li>`).join("") + "</ul>";
-  if(r.source) h += `<p class="src">स्रोत: ${esc(r.source)} [${esc(r.chunk_id)}]</p>`;
-  if(r.mock) h += `<p class="src">(MOCK मोड - आवाज नाही)</p>`;
-  $("ans").innerHTML = h; $("ans").hidden = false; play(r.audio_b64);
-}
-async function ask(fd){
-  const r = await fetch("/api/ask", {method:"POST", body: fd});
-  if(!r.ok){ $("ans").innerHTML = "त्रुटी: " + r.status; $("ans").hidden = false; return; }
-  render(await r.json());
-}
-$("send").onclick = () => { const fd = new FormData(); fd.append("text", $("q").value); ask(fd); };
+<div class="paisley thin"></div>
 
-let rec = null, chunks = [];
-$("mic").onclick = async () => {
-  if(rec){ rec.stop(); return; }
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
-    rec = new MediaRecorder(stream); chunks = [];
-    rec.ondataavailable = e => chunks.push(e.data);
-    rec.onstop = () => {
-      stream.getTracks().forEach(t => t.stop());
-      const blob = new Blob(chunks, {type: rec.mimeType || "audio/webm"});
-      rec = null; $("mic").classList.remove("rec"); $("mic").textContent = "🎤 बोलण्यासाठी दाबा";
-      const fd = new FormData(); fd.append("audio", blob, "audio.webm"); ask(fd);
-    };
-    rec.start(); $("mic").classList.add("rec"); $("mic").textContent = "⏹ थांबवण्यासाठी दाबा";
-  } catch(e){ alert("मायक्रोफोन उपलब्ध नाही. कृपया प्रश्न टाईप करा."); }
-};
+<section class="sec" id="how">
+  <div class="wrap">
+    <span class="eyebrow reveal"><span class="en">How it works</span><span class="mr">कसे चालते</span></span>
+    <h2 class="h2 reveal" style="margin-top:18px;--d:1"><span class="en">Four steps, one conversation.</span><span class="mr">चार पावले, एकच संवाद.</span></h2>
+    <div class="steps">
+      <div class="step reveal"><div class="num">१</div><h3><span class="en">Speak</span><span class="mr">बोला</span></h3><p><span class="en">Press the mic and ask, or type.</span><span class="mr">माइक दाबा आणि विचारा, किंवा टाईप करा.</span></p></div>
+      <div class="step reveal" style="--d:1"><div class="num">२</div><h3><span class="en">Understand</span><span class="mr">समजून घ्या</span></h3><p><span class="en">Speech becomes Marathi text and we find the matching official passage.</span><span class="mr">आवाजाचे मराठी मजकुरात रूपांतर होते आणि योग्य अधिकृत परिच्छेद शोधला जातो.</span></p></div>
+      <div class="step reveal" style="--d:2"><div class="num">३</div><h3><span class="en">Check</span><span class="mr">तपासा</span></h3><p><span class="en">Rejection Shield tests your details against the scheme rules.</span><span class="mr">रिजेक्शन शील्ड तुमची माहिती योजनेच्या नियमांशी पडताळते.</span></p></div>
+      <div class="step reveal" style="--d:3"><div class="num">४</div><h3><span class="en">Hear</span><span class="mr">ऐका</span></h3><p><span class="en">Answers and numbers are spoken back in Marathi.</span><span class="mr">उत्तरे आणि आकडे मराठीत वाचून दाखवले जातात.</span></p></div>
+    </div>
+    <div class="chain reveal">
+      <span class="en">Voice</span><span class="mr">आवाज</span><i>→</i><span>Bhashini / Sarvam ASR</span><i>→</i><span class="en">Search verified documents</span><span class="mr">पडताळलेल्या कागदपत्रांत शोध</span><i>→</i><span class="en">Answer + source</span><span class="mr">उत्तर + स्रोत</span><i>→</i><span>Rejection Shield</span><i>→</i><span>TTS</span><i>→</i><span class="en">Spoken Marathi</span><span class="mr">बोललेले मराठी</span>
+    </div>
+  </div>
+</section>
 
-$("rb").onclick = async () => {
-  const r = await fetch("/api/readback", {method:"POST", headers:{"Content-Type":"application/json"},
-    body: JSON.stringify({kind:$("rk").value, value:$("rv").value})});
-  const j = await r.json();
-  $("rout").textContent = r.ok ? j.words : "चुकीचे मूल्य";
-  if(r.ok) play(j.audio_b64);
-};
+<section class="sec" id="trust" style="padding-top:0">
+  <div class="wrap">
+    <span class="eyebrow reveal"><span class="en">Roadmap</span><span class="mr">पुढची वाटचाल</span></span>
+    <h2 class="h2 reveal" style="margin-top:18px;--d:1"><span class="en">Honest about where we are.</span><span class="mr">आज आम्ही कुठे आहोत, ते स्पष्टपणे.</span></h2>
+    <div class="road">
+      <div class="card reveal"><div class="core"><span class="pillnow"><span class="en">Now</span><span class="mr">आता</span></span><h3><span class="en">Working prototype</span><span class="mr">चालणारा नमुना</span></h3>
+        <ul><li><span class="en">Voice and text questions</span><span class="mr">आवाज आणि मजकूर प्रश्न</span></li><li><span class="en">Rejection Shield and number read-back</span><span class="mr">रिजेक्शन शील्ड आणि आकडे वाचन</span></li><li><span class="en">Sample knowledge base</span><span class="mr">नमुना माहिती-संच</span></li></ul></div></div>
+      <div class="card reveal" style="--d:1"><div class="core"><span class="pillnow pillnext"><span class="en">Next</span><span class="mr">पुढे</span></span><h3><span class="en">Field test</span><span class="mr">प्रत्यक्ष चाचणी</span></h3>
+        <ul><li><span class="en">Official scheme documents</span><span class="mr">अधिकृत योजना कागदपत्रे</span></li><li><span class="en">Dialect accuracy benchmark</span><span class="mr">बोलीभाषा अचूकता चाचणी</span></li><li><span class="en">Pilot at an Anganwadi or Setu Kendra</span><span class="mr">अंगणवाडी किंवा सेतू केंद्रात प्रयोग</span></li></ul></div></div>
+      <div class="card reveal" style="--d:2"><div class="core"><span class="pillnow pilllater"><span class="en">Later</span><span class="mr">नंतर</span></span><h3><span class="en">More ways in</span><span class="mr">पोहोचण्याचे आणखी मार्ग</span></h3>
+        <ul><li><span class="en">WhatsApp and phone calls</span><span class="mr">व्हॉट्सॲप आणि फोन कॉल</span></li><li><span class="en">Offline mode</span><span class="mr">ऑफलाइन वापर</span></li><li><span class="en">More schemes and departments</span><span class="mr">आणखी योजना आणि विभाग</span></li></ul></div></div>
+    </div>
+  </div>
+</section>
 
-$("chk").onclick = async () => {
-  const num = id => $(id).value === "" ? null : Number($(id).value);
-  const form = {name_aadhaar:$("f_na").value, name_bank:$("f_nb").value, age:num("f_age"), income:num("f_inc"),
-    has_income_cert:$("f_cert").checked, ekyc_done:$("f_ekyc").checked, bank_dbt_linked:$("f_dbt").checked};
-  const j = await (await fetch("/api/validate", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(form)})).json();
-  $("vout").innerHTML = j.flags.length ? j.flags.map(f=>`<p class="${f.severity}">⚠ ${esc(f.mr)}<br><small>${esc(f.en)} [${esc(f.rule_id)}]</small></p>`).join("") : "✅ कोणतीही समस्या आढळली नाही.";
-};
-</script>
+<section class="sec finale" style="padding-top:0">
+  <div class="lattice" style="width:800px;height:800px;left:50%;top:-300px;transform:translateX(-50%)"></div>
+  <div class="wrap" style="position:relative">
+    <span class="eyebrow reveal"><span class="en">See it work</span><span class="mr">प्रत्यक्ष पाहा</span></span>
+    <h2 class="h2 reveal" style="--d:1"><span class="en">Ask your first question in Marathi.</span><span class="mr">तुमचा पहिला प्रश्न मराठीत विचारा.</span></h2>
+    <div class="reveal" style="--d:2"><a class="btn saffron" href="/app"><span class="en">Try the demo</span><span class="mr">डेमो वापरून पाहा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></a></div>
+  </div>
+</section>
+
+<div class="paisley"></div>
+<footer><div class="wrap">
+  <span class="en">Prototype for the Seva First Innovation Challenge 2026. Answers use a sample knowledge base and are not official.</span>
+  <span class="mr">सेवा फर्स्ट इनोव्हेशन चॅलेंज २०२६ साठीचा नमुना. उत्तरे नमुना माहितीवर आधारित असून अधिकृत नाहीत.</span>
+</div></footer>
+
+<script src="/static/js/common.js"></script>
 </body>
 </html>
