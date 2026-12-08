@@ -89,3 +89,19 @@ def test_spoken_answers_are_understood():
 def test_short_audio_answer_is_accepted():
     r = c.post("/api/grievance/answer", data={"field": "confirm"}, files={"audio": ("a.wav", wav(0.8), "audio/wav")})
     assert r.status_code == 200 and r.json()["mock"] is True
+
+
+def test_scheme_grievance_is_limited_to_that_scheme(monkeypatch):
+    from app.grievance import analysis
+
+    def says(category):
+        return lambda text, scheme_name="": ({**analysis.manual_review(text), "category": category}, "test")
+
+    data = {"name": "सुनिता जाधव", "phone": "9876543210", "consent": "true", "transcript": TEXT, "scheme": "ladki_bahin"}
+    monkeypatch.setattr(analysis, "analyse", says("roads"))
+    r = c.post("/api/grievance/register", data=data)
+    assert r.status_code == 400 and r.json()["detail"]["code"] == "not_scheme"
+    monkeypatch.setattr(analysis, "analyse", says("other"))
+    assert c.post("/api/grievance/register", data=data).json()["category"]["en"] == "Government schemes"
+    monkeypatch.setattr(analysis, "analyse", says("roads"))  # the general grievance page still takes anything
+    assert c.post("/api/grievance/register", data={**data, "scheme": ""}).status_code == 200

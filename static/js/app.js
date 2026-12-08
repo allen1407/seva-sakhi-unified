@@ -6,7 +6,7 @@
   const DIG = ['शून्य', 'एक', 'दोन', 'तीन', 'चार', 'पाच', 'सहा', 'सात', 'आठ', 'नऊ'];
   const MDIG = '०१२३४५६७८९';
   const toMr = s => String(s).replace(/\d/g, d => MDIG[d]);
-  const state = { schemes: [], scheme: 'ladki_bahin', health: null, checklist: [], done: new Set(), step: 1, kind: 'aadhaar', busy: false, lastVerdict: null };
+  const state = { schemes: [], scheme: 'ladki_bahin', health: null, checklist: [], done: new Set(), step: 1, busy: false, lastVerdict: null, application: null, aadhaar: null };
 
   async function api(path, opts) {
     const r = await fetch(path, opts);
@@ -39,11 +39,14 @@
   /* ---------- stepper ---------- */
   function go(n) {
     state.step = n;
+    document.dispatchEvent(new CustomEvent('ss-leave'));
+    if (n === 4) { SSReview.render(); markDone(4); }
     $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'p' + n));
     $$('.stp').forEach(s => s.classList.toggle('on', +s.dataset.go === n));
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const spoken = announce(n);
     if (n === 2 && !state.checklist.length) loadDocs(spoken);
+    if (n === 4) spoken.then(() => { if (state.step === 4) speak(SSReview.spoken()); });
   }
   /* The visible instruction of a step (step 3 has one per tab). */
   function announce(n) {
@@ -73,9 +76,8 @@
   $('#typed').addEventListener('submit', e => { e.preventDefault(); const v = $('#q').value.trim(); if (v) { $('#q').value = ''; ask(v); } });
   function setPlaceholders() {
     $('#q').placeholder = t('Or type your question here', 'किंवा येथे प्रश्न टाईप करा');
-    $('#rbv').placeholder = t('Type the number here', 'येथे आकडा टाईप करा');
   }
-  document.addEventListener('langchange', () => { setPlaceholders(); setHint(); if (state.lastVerdict) renderVerdict(state.lastVerdict); });
+  document.addEventListener('langchange', () => { setPlaceholders(); if (state.lastVerdict) renderVerdict(state.lastVerdict); });
   setPlaceholders();
 
   const convo = $('#convo');
@@ -218,7 +220,7 @@
     const num = v => v === '' ? null : Number(v);
     const body = { name_aadhaar: f.name_aadhaar.value.trim(), name_bank: f.name_bank.value.trim(), age: num(f.age.value), income: num(f.income.value),
       has_income_cert: f.has_income_cert.checked, ekyc_done: f.ekyc_done.checked, bank_dbt_linked: f.bank_dbt_linked.checked };
-    try { state.lastVerdict = await postJSON('/api/validate' + schemeQS(), body); renderVerdict(state.lastVerdict); markDone(3); $('#verdict').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    try { state.application = body; state.lastVerdict = await postJSON('/api/validate' + schemeQS(), body); renderVerdict(state.lastVerdict); markDone(3); $('#verdict').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     catch (err) { toast(err.message); }
   });
   function renderVerdict(v) {
@@ -233,51 +235,8 @@
         return `<div class="flagc ${esc(f.severity)}"><span class="sev"><svg class="i"><use href="${f.severity === 'high' ? '#i-alert' : '#i-hash'}"/></svg></span><div style="flex:1"><b>${esc(first)}</b><p>${esc(second)}</p></div><button class="say" data-say="${esc(f.mr)}" aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>`;
       }).join('') +
       `<div class="rowbtn vact"><button class="btn saffron" data-act="print"><span class="en">Save / print my card</span><span class="mr">माझे कार्ड जतन / प्रिंट करा</span><span class="ic"><svg class="i"><use href="#i-doc"/></svg></span></button>` +
-      `<button class="btn ghost" data-act="wa"><span class="en">Share on WhatsApp</span><span class="mr">WhatsApp वर शेअर करा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button></div>`;
-  }
-
-  /* ---------- step 4: hear numbers ---------- */
-  const HINTS = {
-    aadhaar: ['Your 12-digit Aadhaar number, for example 1234 5678 9012.', 'तुमचा १२ अंकी आधार क्रमांक, उदा. १२३४ ५६७८ ९०१२.', '123456789012'],
-    amount: ['An amount in rupees, for example 250000.', 'रुपयांतील रक्कम, उदा. २५००००.', '250000'],
-    date: ['A date as day/month/year, for example 15/06/2025.', 'दिवस/महिना/वर्ष अशी तारीख, उदा. १५/०६/२०२५.', '15/06/2025']
-  };
-  function setHint() { const h = HINTS[state.kind]; $('#rbHint').textContent = t(h[0], h[1]); }
-  setHint();
-  document.addEventListener('click', e => {
-    const b = e.target.closest('.tab'); if (!b) return;
-    state.kind = b.dataset.kind; $$('.tab').forEach(x => x.classList.toggle('on', x === b));
-    $('#rbv').value = ''; $('#readout').innerHTML = ''; setHint(); $('#rbv').focus();
-  });
-  $('#rb').addEventListener('submit', async e => {
-    e.preventDefault(); const raw = $('#rbv').value.trim(); if (!raw) { $('#rbv').value = HINTS[state.kind][2]; return $('#rb').requestSubmit(); }
-    try {
-      const r = await postJSON('/api/readback', { kind: state.kind, value: raw });
-      renderReadout(r, raw); markDone(4);
-    } catch (err) { toast(t('That does not look like a valid ' + state.kind + '. Check and try again.', 'हे योग्य दिसत नाही. तपासून पुन्हा प्रयत्न करा.')); }
-  });
-  function renderReadout(r, raw) {
-    const out = $('#readout'); let html = '';
-    if (state.kind === 'aadhaar') {
-      const d = raw.replace(/\D/g, '');
-      html = '<div class="tiles">' + (d.match(/.{1,4}/g) || []).map(g => `<div class="grp">${[...g].map(x => `<div class="tile"><b>${MDIG[x]}</b><span>${DIG[x]}</span></div>`).join('')}</div>`).join('') + '</div>';
-    } else if (state.kind === 'amount') {
-      const n = Number(raw.replace(/[^\d.]/g, ''));
-      html = `<div class="bigamt">₹ ${toMr(n.toLocaleString('en-IN'))}</div>`;
-    } else {
-      const m = raw.match(/\d+/g) || [];
-      html = `<div class="chips">${m.slice(0, 3).map((x, i) => `<span>${toMr(x)} ${[t('day', 'दिवस'), t('month', 'महिना'), t('year', 'वर्ष')][i]}</span>`).join('')}</div>`;
-    }
-    html += `<div class="words"><button class="say" aria-label="Listen" id="rbSay"><svg class="i"><use href="#i-speaker"/></svg></button><p>${esc(r.words)}</p></div>`;
-    out.innerHTML = html;
-    const tiles = $$('.tile', out); tiles.forEach((tl, i) => setTimeout(() => tl.classList.add('in'), 40 * i));
-    $('#rbSay').addEventListener('click', ev => playReadout(r, tiles, ev.currentTarget));
-    playReadout(r, tiles, $('#rbSay'));
-  }
-  async function playReadout(r, tiles, btn) {
-    let i = 0; tiles.forEach(x => x.classList.remove('hl'));
-    const step = setInterval(() => { tiles.forEach(x => x.classList.remove('hl')); if (i < tiles.length) tiles[i++].classList.add('hl'); else clearInterval(step); }, 650);
-    await speak(r.words, r.audio_b64, btn); clearInterval(step); tiles.forEach(x => x.classList.remove('hl'));
+      `<button class="btn ghost" data-act="wa"><span class="en">Share on WhatsApp</span><span class="mr">WhatsApp वर शेअर करा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button>` +
+      `<button class="btn ghost" data-go="4"><span class="en">See whole application</span><span class="mr">संपूर्ण अर्ज पाहा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button></div>`;
   }
 
   /* ---------- scheme picker ---------- */
@@ -292,7 +251,7 @@
     convo.innerHTML = ''; $('#verdict').innerHTML = ''; $$('.stp').forEach(x => x.classList.remove('done'));
     renderDocs(); renderExamples(); setStatus('');
     if (full) {
-      $('#shield').reset(); $('#q').value = ''; $('#rbv').value = ''; $('#readout').innerHTML = '';
+      $('#shield').reset(); $('#q').value = '';
       try { sessionStorage.removeItem('ss-consent'); } catch (e) {}
       consent.classList.remove('ok');
     }

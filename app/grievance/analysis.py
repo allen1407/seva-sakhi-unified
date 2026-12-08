@@ -89,19 +89,26 @@ def normalise(raw: Dict) -> Dict[str, str]:
 DEFAULT_MODELS = "nvidia/nemotron-3-ultra-550b-a55b:free,google/gemma-4-31b-it:free"
 
 
-def analyse(transcript: str) -> Tuple[Dict[str, str], str]:
+# Categories that clearly mean a village or city problem, not one with a scheme application.
+CIVIC = {"water", "roads", "electricity", "sanitation", "health", "education", "ration", "land", "police"}
+
+
+def analyse(transcript: str, scheme_name: str = "") -> Tuple[Dict[str, str], str]:
     """Returns (fields, model). Raises AnalysisError when no model can be used."""
     key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     if config.mock_mode() or not key:
         raise AnalysisError("analysis not configured")
     models = [m.strip() for m in config.env("OPENROUTER_MODELS", DEFAULT_MODELS).split(",") if m.strip()]
     last: Optional[Exception] = None
+    context = (f'Context: filed from the help page of the government scheme "{scheme_name}". Use category "schemes" for any problem with '
+               "applying for it, its payments, documents, eKYC, age or income proof, or the linked bank account. Use another category only "
+               "when the grievance is plainly about something else.\n") if scheme_name else ""
     for model in models:
         try:
             r = httpx.post("https://openrouter.ai/api/v1/chat/completions", timeout=40,
                            headers={"Authorization": f"Bearer {key}", "X-Title": "Seva Sakhi grievance"},
                            json={"model": model, "temperature": 0, "messages": [{"role": "system", "content": SYSTEM_PROMPT},
-                                                                             {"role": "user", "content": f'Marathi transcript:\n"""\n{transcript}\n"""'}]})
+                                                                             {"role": "user", "content": context + f'Marathi transcript:\n"""\n{transcript}\n"""'}]})
             if r.status_code != 200:
                 raise AnalysisError(f"HTTP {r.status_code}")
             content = r.json()["choices"][0]["message"].get("content") or ""

@@ -108,14 +108,19 @@ def register(name: str = Form(""), phone: str = Form(""), village: str = Form(""
         raise fail("text_too_short", field="transcript")
     if stt.devanagari_share(text) < 0.5:
         raise fail("not_marathi_text", field="transcript")
-    known = {x["id"] for x in schemes.list_schemes()}
+    known = {x["id"]: x["name_en"] for x in schemes.list_schemes()}
     recording = _load(audio).to_wav() if audio is not None else None
     try:
-        fields, model = analysis.analyse(text)
+        fields, model = analysis.analyse(text, known.get(scheme, ""))
         mode = "ai"
     except analysis.AnalysisError as exc:
         log.warning("Saved for manual review: %s", exc)
         fields, mode = analysis.manual_review(text), "manual-review"
+    if scheme in known:  # a grievance filed from scheme help is about that scheme only
+        if fields["category"] in analysis.CIVIC:
+            raise fail("not_scheme", field="transcript")
+        if fields["category"] != "conduct":
+            fields["category"] = "schemes"
     g = db.create(dict(name=name, phone=number, village=" ".join(village.split())[:120] or None,
                        scheme=scheme if scheme in known else None, transcript=text, analysis_mode=mode, audio_data=recording, **fields),
                   datetime.now(IST))

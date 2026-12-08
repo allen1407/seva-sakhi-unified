@@ -13,6 +13,7 @@
     consent_required: ['Please agree first.', 'कृपया आधी मान्य करा.'],
     text_too_short: ['Please say a little more about the grievance.', 'तक्रार थोडी सविस्तर सांगा.'],
     not_marathi: ['Please speak in Marathi.', 'कृपया मराठीत बोला.'],
+    not_scheme: ['This page is only for problems with this scheme. For other complaints, open Grievance from the home page.', 'येथे फक्त या योजनेबद्दलची तक्रार नोंदवता येते. इतर तक्रारीसाठी मुख्य पानावरील तक्रार नोंदणी वापरा.'],
     not_marathi_text: ['The grievance must be in Marathi.', 'तक्रार मराठीतच हवी.'],
     audio_too_short: ['The recording is too short.', 'रेकॉर्डिंग खूप लहान आहे.'],
     audio_too_long: ['Keep the recording under 90 seconds.', 'रेकॉर्डिंग ९० सेकंदांपेक्षा कमी ठेवा.'],
@@ -28,6 +29,20 @@
     { f: 'problem', mr: 'आता तुमची तक्रार सांगा. बोलताना सांगा: समस्या काय आहे, कुठे आहे, कधीपासून आहे, आणि तुम्हाला काय हवे आहे. बोलून झाल्यावर माइक पुन्हा दाबा.', en: 'Now tell your grievance: what it is, where, since when, and what you want done. Press the mic again when you finish.' }
   ];
   const state = { scheme: new URLSearchParams(location.search).get('scheme') || '', result: null, busy: false };
+  /* Opened from scheme help (?scheme=): the questions and tips are about that scheme only. */
+  if (state.scheme) {
+    const ask = 'या योजनेबद्दल तुमची काय तक्रार आहे? सांगा: अर्ज नाकारला का, पैसे आले नाहीत का, कागदपत्र किंवा ई-केवायसीची अडचण आहे का, आणि कधीपासून.';
+    Object.assign(QUESTIONS[3], { mr: ask + ' बोलून झाल्यावर माइक पुन्हा दाबा.', en: 'What is your problem with this scheme: rejected application, money not received, a document or eKYC problem, and since when? Press the mic again when you finish.' });
+    const bi = (en, mr) => `<span class="en">${en}</span><span class="mr">${mr}</span>`;
+    const chips = [['Application rejected', 'अर्ज नाकारला'], ['Money not received', 'पैसे आले नाहीत'], ['Document or eKYC problem', 'कागदपत्र / ई-केवायसी अडचण'], ['Since when', 'कधीपासून']];
+    $$('.tips').forEach(box => {
+      box.querySelectorAll(':scope > span').forEach(x => x.remove());
+      const sayBtn = box.querySelector('.say'); sayBtn.dataset.say = ask;
+      chips.forEach(c => { const el = document.createElement('span'); el.innerHTML = bi(c[0], c[1]); box.insertBefore(el, sayBtn); });
+    });
+    $('.app-head h1').innerHTML = bi('A problem with your scheme?', 'योजनेबद्दल अडचण आहे?');
+    $('.app-head .lede').innerHTML = bi('Only for complaints about this scheme: application, money, documents or eKYC.', 'फक्त या योजनेबद्दलच्या तक्रारी: अर्ज, पैसे, कागदपत्रे किंवा ई-केवायसी.');
+  }
   const talk = { i: 0, confirming: false, answers: {}, pending: '', pendingAudio: null };
 
   async function api(path, opts) {

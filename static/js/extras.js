@@ -23,6 +23,7 @@
     mode = m;
     $('#talk').hidden = m !== 'talk'; $('#manual').hidden = m !== 'form';
     $$('#modeSeg [data-mode]').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === m));
+    document.dispatchEvent(new CustomEvent('ss-leave'));
     if (m !== 'talk') stopAudio();
   }
   $('#modeSeg').addEventListener('click', e => {
@@ -65,12 +66,13 @@
 
   function renderProgress(p) {
     const n = (p && +p.n) || 0, done = D.last && D.last.done;
-    /* backend: progress.i = 1-based current question; equals n once finished */
+    /* backend: progress.i = 1-based current question; equals n once finished. The card photo before them is one more question. */
     const cur = n ? (done ? n : Math.min(Math.max((+p.i || 1) - 1, 0), n)) : 0;
+    const total = n + 1, at = n ? (done ? total : cur + 1) : 0;
     const dots = $('#dDots');
-    if (n && n <= 14) dots.innerHTML = Array.from({ length: n }, (_, k) => `<i class="${k < cur ? 'ok' : k === cur && !done ? 'now' : ''}"></i>`).join('');
-    else dots.innerHTML = n ? `<div class="bar"><i style="width:${100 * cur / n}%"></i></div>` : '';
-    $('#dCount').textContent = n ? (done ? t('All done', 'सर्व पूर्ण') : t(`Question ${cur + 1} of ${n}`, `प्रश्न ${toMr(cur + 1)} / ${toMr(n)}`)) : '';
+    if (n && total <= 14) dots.innerHTML = Array.from({ length: total }, (_, k) => `<i class="${k < at ? 'ok' : k === at && !done ? 'now' : ''}"></i>`).join('');
+    else dots.innerHTML = n ? `<div class="bar"><i style="width:${100 * at / total}%"></i></div>` : '';
+    $('#dCount').textContent = n ? (done ? t('All done', 'सर्व पूर्ण') : t(`Question ${at + 1} of ${total}`, `प्रश्न ${toMr(at + 1)} / ${toMr(total)}`)) : '';
   }
   function fmtValue(v) {
     if (typeof v === 'boolean') return t(v ? 'Yes' : 'No', v ? 'हो' : 'नाही');
@@ -119,7 +121,7 @@
   function finish(r) {
     const flags = r.flags || [];
     const v = { ok: !flags.some(f => f.severity === 'high'), flags };
-    state.lastVerdict = v; renderVerdict(v); markDone(3);
+    state.application = r.collected || null; state.lastVerdict = v; renderVerdict(v); markDone(3);
     bubble('bot', `<div class="marathi-serif">${esc(r.summary_mr || '')}</div><div class="mut">${esc(r.summary_en || '')}</div>`);
     $('#dMain').hidden = true; $('#dDone').hidden = false; setBusy(false); renderProgress(r.progress);
     $('#dAgain').focus({ preventScroll: true });
@@ -128,8 +130,21 @@
     sayPrompt(spoken, r.audio_b64);
   }
 
+  /* Question 1 is the Aadhaar card photo (kept on the device); the spoken questions follow. */
+  const needConsent = () => {
+    if ($('#consent').classList.contains('ok')) return false;
+    toast(t('Please read and agree first.', 'कृपया आधी वाचा आणि मान्य करा.')); go(1); return true;
+  };
+  const talkScan = SSReview.makeScanner($('#dScan'), () => startDialog());
+  function askForCard() {
+    if (needConsent()) return;
+    state.aadhaar = null; $('#dStart').hidden = true; $('#dDone').hidden = true; talkScan.start();
+  }
+  const manualScan = SSReview.makeScanner($('#mScan'), taken => { $('#mScanOk').hidden = !state.aadhaar; });
+  $('#mScanBtn').addEventListener('click', () => { if (!needConsent()) manualScan.start(); });
+
   async function startDialog() {
-    if (!$('#consent').classList.contains('ok')) { toast(t('Please read and agree first.', 'कृपया आधी वाचा आणि मान्य करा.')); return go(1); }
+    if (needConsent()) return;
     const btn = $('#dBegin'); btn.disabled = true;
     try {
       const r = await postJ('/api/dialog/start', { scheme: state.scheme });
@@ -141,9 +156,9 @@
     } catch (e) {
       if (e.status === 404 || e.status === 501) { disableTalk(); toast(t('Talk mode is not available yet. Use the form.', 'बोलून तपासणे अजून उपलब्ध नाही. फॉर्म वापरा.')); }
       else toast(t('Could not start: ', 'सुरू करता आले नाही: ') + e.message);
-    } finally { btn.disabled = false; }
+    } finally { btn.disabled = false; if (!D.sess) $('#dStart').hidden = false; }
   }
-  $('#dBegin').addEventListener('click', startDialog);
+  $('#dBegin').addEventListener('click', askForCard);
 
   async function turn(text, blob) {
     if (D.busy || !D.sess) return;
@@ -182,11 +197,12 @@
     stopAudio(); D.sess = null; D.last = null; D.busy = false; D.needTyped = false; D.pending = ''; D.seq++;
     chat.innerHTML = ''; inp.value = ''; setStat(''); SSVoice.live($('#dMic').closest('.micwrap')).clear();
     $('#dStart').hidden = false; $('#dMain').hidden = true; $('#dDone').hidden = true; $('#dConfirm').hidden = true;
+    talkScan.close(); manualScan.close(); $('#mScanOk').hidden = true;
     $('#dTyped').classList.remove('attn'); $('#dBegin').disabled = false;
     $$('#dMain button, #dMain input').forEach(x => { x.disabled = false; });
   }
   $('#dAgain').addEventListener('click', () => {
-    resetDialog(); $('#verdict').innerHTML = ''; state.lastVerdict = null; $('#printCard').innerHTML = '';
+    resetDialog(); $('#verdict').innerHTML = ''; state.lastVerdict = null; state.application = null; state.aadhaar = null; $('#printCard').innerHTML = '';
     $$('.stp')[2].classList.remove('done'); $('#dBegin').focus();
   });
   A.clearHooks.push(() => { resetDialog(); $('#printCard').innerHTML = ''; });
@@ -254,7 +270,7 @@
   const opToast = $('#opToast');
   function isDirty() {
     return state.step !== 1 || state.checklist.length || state.done.size || $('#verdict').innerHTML || $('#convo').children.length ||
-      D.sess || $('#q').value || $('#rbv').value || $$('#shield input').some(x => x.type === 'checkbox' ? x.checked : x.value) || $('#readout').innerHTML;
+      D.sess || $('#q').value || $$('#shield input').some(x => x.type === 'checkbox' ? x.checked : x.value) || state.aadhaar || state.application;
   }
   function nextCitizen(auto) {
     A.clearAll(true); go(1); window.scrollTo({ top: 0 }); hideCountdown(); last = Date.now();
