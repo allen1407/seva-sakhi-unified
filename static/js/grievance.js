@@ -1,67 +1,74 @@
-/* Grievance flow: details -> speak -> check text -> register. Talks to /api/grievance/* and /api/speak. No build step. */
+/* Grievance: consent, then either a spoken conversation (one question at a time) or a form. Talks to /api/grievance/*. No build step. */
 (function () {
-  const $ = (s, r) => (r || document).querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const $ = (s, r) => (r || document).querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const t = (en, mr) => window.SS.t(en, mr);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const MAX = 90, MIN = 3;
+  const DIGITS = ['शून्य', 'एक', 'दोन', 'तीन', 'चार', 'पाच', 'सहा', 'सात', 'आठ', 'नऊ'];
+  const mrDigits = s => String(s).replace(/\d/g, d => '०१२३४५६७८९'[d]);
+  const say = (text, btn) => SSVoice.say(text, { btn });
+  const MAX = 90;
   const ERR = {
     invalid_name: ['Enter your full name.', 'तुमचे पूर्ण नाव टाका.'],
     invalid_phone: ['Enter a valid 10-digit mobile number.', '१० अंकी वैध मोबाईल क्रमांक टाका.'],
-    consent_required: ['Please give consent to continue.', 'पुढे जाण्यासाठी संमती द्या.'],
-    text_too_short: ['Please write a little more.', 'थोडे सविस्तर लिहा.'],
+    consent_required: ['Please agree first.', 'कृपया आधी मान्य करा.'],
+    text_too_short: ['Please say a little more about the grievance.', 'तक्रार थोडी सविस्तर सांगा.'],
     not_marathi: ['Please speak in Marathi.', 'कृपया मराठीत बोला.'],
     not_marathi_text: ['The grievance must be in Marathi.', 'तक्रार मराठीतच हवी.'],
     audio_too_short: ['The recording is too short.', 'रेकॉर्डिंग खूप लहान आहे.'],
     audio_too_long: ['Keep the recording under 90 seconds.', 'रेकॉर्डिंग ९० सेकंदांपेक्षा कमी ठेवा.'],
-    no_speech: ['Nothing could be heard. Record again.', 'काहीही ऐकू आले नाही. पुन्हा रेकॉर्ड करा.'],
-    mic: ['The microphone could not be used. You can type instead.', 'माइक वापरता आला नाही. तुम्ही टाईप करू शकता.'],
+    no_speech: ['Nothing could be heard. Try again.', 'काहीही ऐकू आले नाही. पुन्हा बोला.'],
+    not_understood: ['I did not catch that. Please try again.', 'मला समजले नाही. कृपया पुन्हा सांगा.'],
+    mic: ['The microphone could not be used. Please type instead.', 'माइक वापरता आला नाही. कृपया टाईप करा.'],
     other: ['Something went wrong. Please try again.', 'काहीतरी चुकले. पुन्हा प्रयत्न करा.']
   };
-  const state = { step: 1, name: '', phone: '', village: '', consent: false, wav: null, scheme: new URLSearchParams(location.search).get('scheme') || '' };
+  const QUESTIONS = [
+    { f: 'name', mr: 'तुमचे पूर्ण नाव सांगा.', en: 'Tell me your full name.' },
+    { f: 'phone', mr: 'तुमचा दहा अंकी मोबाईल क्रमांक सांगा. एकेक अंक सावकाश बोला.', en: 'Tell me your 10-digit mobile number, one digit at a time.' },
+    { f: 'village', mr: 'तुमचे गाव किंवा वाडी कोणती? सांगायचे नसल्यास वगळा म्हणा.', en: 'Which is your village or area? Say skip if you prefer not to.' },
+    { f: 'problem', mr: 'आता तुमची तक्रार सांगा. बोलताना सांगा: समस्या काय आहे, कुठे आहे, कधीपासून आहे, आणि तुम्हाला काय हवे आहे. बोलून झाल्यावर माइक पुन्हा दाबा.', en: 'Now tell your grievance: what it is, where, since when, and what you want done. Press the mic again when you finish.' }
+  ];
+  const state = { scheme: new URLSearchParams(location.search).get('scheme') || '', result: null, busy: false };
+  const talk = { i: 0, confirming: false, answers: {}, pending: '', pendingAudio: null };
 
-  function showError(n, code) {
-    const el = $('#err' + n); el.hidden = !code;
-    if (code) { const m = ERR[code] || ERR.other; el.textContent = t(m[0], m[1]); }
-  }
-  function go(n) {
-    state.step = n;
-    $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'g' + n));
-    $$('.stp[data-step]').forEach(s => s.classList.toggle('on', +s.dataset.step === n));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
   async function api(path, opts) {
-    const r = await fetch(path, opts);
-    const body = await r.json().catch(() => ({}));
+    const r = await fetch(path, opts), body = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error((body.detail && body.detail.code) || 'other');
     return body;
   }
-
-  /* ---- spoken instructions ---- */
-  let player;
-  async function speak(text, b64) {
-    if (player) player.pause();
-    try {
-      if (!b64) b64 = (await api('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) })).audio_b64;
-    } catch (e) { b64 = null; }
-    if (b64) { player = new Audio('data:audio/wav;base64,' + b64); player.play().catch(() => {}); return; }
-    if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(text); u.lang = 'mr-IN'; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+  function showError(id, code) {
+    const el = $(id); el.hidden = !code;
+    if (code) { const m = ERR[code] || ERR.other; el.textContent = t(m[0], m[1]); }
   }
-  $$('.say[data-say]').forEach(b => b.addEventListener('click', () => speak(b.dataset.say)));
 
-  /* ---- step 1 ---- */
-  $('#details').addEventListener('submit', ev => {
-    ev.preventDefault();
-    const f = ev.target.elements;
-    state.name = f.namedItem('name').value.trim(); state.phone = f.namedItem('phone').value.trim();
-    state.village = f.namedItem('village').value.trim(); state.consent = f.namedItem('consent').checked;
-    const digits = state.phone.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
-    const bad = state.name.length < 2 ? 'invalid_name' : !/^[6-9]\d{9}$/.test(digits) ? 'invalid_phone' : !state.consent ? 'consent_required' : null;
-    showError(1, bad);
-    if (!bad) go(2);
+  /* ---------- consent ---------- */
+  const consent = $('#consent');
+  const agreed = () => consent.classList.contains('ok');
+  try { if (sessionStorage.getItem('ss-gconsent')) consent.classList.add('ok'); } catch (e) {}
+  $('#agree').addEventListener('click', () => {
+    consent.classList.add('ok'); try { sessionStorage.setItem('ss-gconsent', '1'); } catch (e) {}
+    say('धन्यवाद. आता बोलायला सुरू करा हे बटण दाबा, किंवा स्वतः भरा.');
   });
-  $$('[data-back]').forEach(b => b.addEventListener('click', () => go(+b.dataset.back)));
+  function needConsent() {
+    if (agreed()) return false;
+    consent.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.toast(t('Please read and agree first.', 'कृपया आधी वाचा आणि मान्य करा.'));
+    say('कृपया आधी वाचा आणि मला मान्य आहे हे बटण दाबा.');
+    return true;
+  }
+  $$('.say[data-say]').forEach(b => b.addEventListener('click', () => say(b.dataset.say, b)));
 
-  /* ---- step 2: record, then convert to 16 kHz mono WAV ---- */
+  /* ---------- tabs ---------- */
+  $('#modeSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-mode]'); if (!b) return;
+    const form = b.dataset.mode === 'form';
+    $('#talk').hidden = form; $('#manual').hidden = !form;
+    $$('#modeSeg [data-mode]').forEach(x => x.setAttribute('aria-selected', x === b));
+    if (form) say($('#manual .instr [data-say]').dataset.say);
+    else if (!$('#dStart').hidden) say($('#talk .instr [data-say]').dataset.say);
+    else ask(false);
+  });
+
+  /* ---------- recording: WAV for the server, live captions for the person ---------- */
   async function toWav(blob) {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     let decoded;
@@ -77,72 +84,174 @@
     data.forEach((v, i) => { const s = Math.max(-1, Math.min(1, v)); view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); });
     return new Blob([view], { type: 'audio/wav' });
   }
+  function makeMic(orb, stat, errId, onWav) {
+    const cap = SSVoice.live(orb.closest('.micwrap'));
+    let rec = null, timer = null, opening = false;
+    const idle = () => { stat.textContent = t('Press the microphone and speak', 'माइक दाबून बोला'); };
+    orb.addEventListener('click', async () => {
+      if (rec) { rec.stop(); return; }
+      if (opening || state.busy || needConsent()) return;
+      showError(errId, null); SSVoice.stop();
+      let stream; opening = true;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { showError(errId, 'mic'); return; } finally { opening = false; }
+      const chunks = [], started = Date.now();
+      rec = new MediaRecorder(stream);
+      rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+      rec.onstop = async () => {
+        clearInterval(timer); cap.stop(); stream.getTracks().forEach(x => x.stop()); orb.classList.remove('rec');
+        const type = rec.mimeType; rec = null; stat.textContent = t('Understanding…', 'समजून घेत आहे…');
+        orb.classList.add('busy'); orb.disabled = true;
+        try { await onWav(await toWav(new Blob(chunks, { type })), cap); }
+        catch (e) { const code = e.message in ERR ? e.message : 'other'; showError(errId, code); say(ERR[code][1]); }
+        orb.classList.remove('busy'); orb.disabled = false; idle();
+      };
+      rec.start(); orb.classList.add('rec'); cap.start();
+      timer = setInterval(() => {
+        const s = Math.floor((Date.now() - started) / 1000);
+        stat.textContent = t('Listening… press again when done', 'ऐकत आहे… झाल्यावर पुन्हा दाबा') + ' (' + s + ')';
+        if (s >= MAX && rec && rec.state === 'recording') rec.stop();
+      }, 250);
+    });
+    idle();
+    document.addEventListener('langchange', () => { if (!rec) idle(); });
+    return cap;
+  }
+  function understand(field, { wav, text }) {
+    const fd = new FormData(); fd.append('field', field);
+    if (wav) fd.append('audio', wav, 'answer.wav'); else fd.append('text', text);
+    return api('/api/grievance/answer', { method: 'POST', body: fd });
+  }
+  const noSpeechHere = () => window.toast(t('Speech is not available here. Please type.', 'येथे आवाज उपलब्ध नाही. कृपया टाईप करा.'));
 
-  const mic = $('#gMic'), stat = $('#gStat'), preview = $('#preview'), next = $('#toCheck');
-  let rec = null, timer = null;
-  const idle = () => { stat.textContent = t('Press to speak', 'बोलण्यासाठी दाबा'); };
-  mic.addEventListener('click', async () => {
-    if (rec) { rec.stop(); return; }
-    showError(2, null);
-    let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { showError(2, 'mic'); return; }
-    const chunks = [], started = Date.now();
-    rec = new MediaRecorder(stream);
-    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-    rec.onstop = async () => {
-      clearInterval(timer); stream.getTracks().forEach(x => x.stop()); mic.classList.remove('rec');
-      const type = rec.mimeType; rec = null; idle();
-      if ((Date.now() - started) / 1000 < MIN) { showError(2, 'audio_too_short'); return; }
-      try {
-        state.wav = await toWav(new Blob(chunks, { type }));
-        preview.src = URL.createObjectURL(state.wav); preview.hidden = false; next.disabled = false;
-      } catch (e) { showError(2, 'mic'); }
-    };
-    rec.start(); mic.classList.add('rec');
-    timer = setInterval(() => {
-      const s = Math.floor((Date.now() - started) / 1000);
-      stat.textContent = t('Recording', 'रेकॉर्ड होत आहे') + ' ' + s + ' / ' + MAX;
-      if (s >= MAX) rec.stop();
-    }, 250);
+  /* ---------- spoken conversation ---------- */
+  const field = () => (talk.confirming ? 'confirm' : QUESTIONS[talk.i].f);
+  const talkCap = makeMic($('#dMic'), $('#dStat'), '#dErr', async (wav, cap) => {
+    const r = await understand(field(), { wav });
+    cap.set(r.heard);
+    if (r.mock) return noSpeechHere();
+    handle(r, wav);
   });
 
-  next.addEventListener('click', async () => {
-    next.disabled = true; showError(2, null); stat.textContent = t('Turning it into text…', 'मजकुरात बदलत आहोत…');
-    const fd = new FormData(); fd.append('audio', state.wav, 'grievance.wav');
+  function confirmText() {
+    const f = QUESTIONS[talk.i].f;
+    const value = f === 'phone' ? [...talk.pending].map(d => DIGITS[d]).join(' ') : talk.pending;
+    const lead = { name: 'तुमचे नाव', phone: 'तुमचा मोबाईल क्रमांक', village: 'तुमचे गाव', problem: 'तुम्ही अशी तक्रार सांगितली' }[f];
+    return `${lead}: ${value}. बरोबर आहे का? हो किंवा नाही सांगा.` + (f === 'problem' ? ' हो म्हटल्यावर तक्रार नोंदवली जाईल.' : '');
+  }
+  /* Shows the current question (or its confirmation) and reads it aloud. */
+  function ask(clearCaption = true) {
+    const q = QUESTIONS[talk.i];
+    if (clearCaption) talkCap.clear();
+    showError('#dErr', null);
+    $('#dQmr').textContent = talk.confirming ? 'हे बरोबर आहे का?' : q.mr;
+    $('#dQen').textContent = talk.confirming ? 'Is this correct?' : q.en;
+    $('#dConfirm').hidden = !talk.confirming;
+    if (talk.confirming) $('#dVal').textContent = q.f === 'phone' ? mrDigits(talk.pending.replace(/(\d{5})(\d{5})/, '$1 $2')) : talk.pending;
+    $('#dTips').hidden = !(q.f === 'problem' && !talk.confirming);
+    $('#dSkip').hidden = !(q.f === 'village' && !talk.confirming);
+    $('#dBack').disabled = talk.i === 0 && !talk.confirming;
+    $('#dDots').innerHTML = QUESTIONS.map((_, k) => `<i class="${k < talk.i ? 'ok' : k === talk.i ? 'now' : ''}"></i>`).join('');
+    $('#dCount').textContent = t(`Question ${talk.i + 1} of ${QUESTIONS.length}`, `प्रश्न ${mrDigits(talk.i + 1)} / ${mrDigits(QUESTIONS.length)}`);
+    $('#dIn').value = '';
+    $('#dIn').placeholder = talk.confirming ? t('Or type हो / नाही', 'किंवा हो / नाही टाईप करा') : t('Or type your answer here', 'किंवा येथे उत्तर टाईप करा');
+    $('#dIn').inputMode = q.f === 'phone' && !talk.confirming ? 'numeric' : 'text';
+    say(talk.confirming ? confirmText() : q.mr);
+  }
+  function handle(r, wav) {
+    if (r.command === 'repeat') return ask(false);
+    if (r.command === 'back') return back();
+    if (r.command === 'skip' && QUESTIONS[talk.i].f === 'village' && !talk.confirming) return accept('');
+    if (!r.ok) {
+      const phone = field() === 'phone';
+      showError('#dErr', phone ? 'invalid_phone' : 'not_understood');
+      say(talk.confirming ? 'कृपया हो किंवा नाही सांगा.' : phone ? 'क्रमांक नीट समजला नाही. दहा अंक पुन्हा सावकाश सांगा.' : 'मला समजले नाही. कृपया पुन्हा सांगा.');
+      return;
+    }
+    if (talk.confirming) {
+      if (r.value) return accept(talk.pending);
+      talk.confirming = false; return ask();
+    }
+    talk.pending = r.value; talk.pendingAudio = wav || null; talk.confirming = true; ask(false);
+  }
+  function accept(value) {
+    const f = QUESTIONS[talk.i].f;
+    talk.answers[f] = value;
+    if (f === 'problem') return register({ ...talk.answers, audio: talk.pendingAudio }, '#dErr');
+    talk.i++; talk.confirming = false; ask();
+  }
+  function back() {
+    if (talk.confirming) talk.confirming = false; else if (talk.i > 0) talk.i--;
+    ask();
+  }
+  $('#dBegin').addEventListener('click', () => {
+    if (needConsent()) return;
+    Object.assign(talk, { i: 0, confirming: false, answers: {}, pending: '', pendingAudio: null });
+    $('#dStart').hidden = true; $('#dMain').hidden = false; ask();
+  });
+  $('#dTyped').addEventListener('submit', async e => {
+    e.preventDefault();
+    const text = $('#dIn').value.trim(); if (!text || state.busy) return;
+    try { handle(await understand(field(), { text })); $('#dIn').value = ''; } catch (err) { showError('#dErr', err.message); }
+  });
+  $('#dYes').addEventListener('click', () => { if (!state.busy) handle({ ok: true, value: true }); });
+  $('#dNo').addEventListener('click', () => { if (!state.busy) handle({ ok: true, value: false }); });
+  $('#dRepeat').addEventListener('click', () => ask(false));
+  $('#dBack').addEventListener('click', back);
+  $('#dSkip').addEventListener('click', () => accept(''));
+
+  /* ---------- fill it myself ---------- */
+  let manualAudio = null;
+  makeMic($('#mMic'), $('#mStat'), '#mErr', async (wav, cap) => {
+    const r = await understand('problem', { wav });
+    cap.set(r.heard);
+    if (r.mock) return noSpeechHere();
+    $('#gText').value = ($('#gText').value.trim() + ' ' + r.heard).trim(); manualAudio = wav;
+  });
+  $('#manualForm').addEventListener('submit', e => e.preventDefault());
+  $('#register').addEventListener('click', () => {
+    if (needConsent()) return;
+    const f = $('#manualForm').elements, v = k => f.namedItem(k).value.trim();
+    register({ name: v('name'), phone: v('phone'), village: v('village'), problem: $('#gText').value.trim(), audio: manualAudio }, '#mErr');
+  });
+
+  /* ---------- register and receipt ---------- */
+  async function register(a, errId) {
+    if (state.busy) return;
+    state.busy = true; $('#register').disabled = true; showError(errId, null);
+    const fd = new FormData();
+    fd.append('name', a.name || ''); fd.append('phone', a.phone || ''); fd.append('village', a.village || ''); fd.append('scheme', state.scheme);
+    fd.append('transcript', a.problem || ''); fd.append('consent', agreed());
+    if (a.audio) fd.append('audio', a.audio, 'grievance.wav');
+    say('थांबा, तुमची तक्रार नोंदवत आहोत.');
     try {
-      const r = await api('/api/grievance/transcribe', { method: 'POST', body: fd });
-      $('#gText').value = r.transcript; $('#mockNote').hidden = !r.mock; go(3);
-    } catch (e) { showError(2, e.message); } finally { next.disabled = false; idle(); }
-  });
-  $('#typeInstead').addEventListener('click', () => { $('#mockNote').hidden = true; go(3); $('#gText').focus(); });
-
-  /* ---- step 3 -> 4 ---- */
-  $('#register').addEventListener('click', async ev => {
-    const btn = ev.currentTarget, fd = new FormData();
-    ['name', 'phone', 'village', 'scheme'].forEach(k => fd.append(k, state[k]));
-    fd.append('consent', state.consent); fd.append('transcript', $('#gText').value);
-    if (state.wav) fd.append('audio', state.wav, 'grievance.wav');
-    btn.disabled = true; showError(3, null);
-    try { state.result = await api('/api/grievance/register', { method: 'POST', body: fd }); render(); go(4); }
-    catch (e) { showError(3, e.message); } finally { btn.disabled = false; }
-  });
-
+      state.result = await api('/api/grievance/register', { method: 'POST', body: fd });
+      render(); $('#entry').hidden = true; $('#done').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' });
+      announce();
+    } catch (e) {
+      const code = e.message in ERR ? e.message : 'other';
+      showError(errId, code); say(ERR[code][1]);
+    } finally { state.busy = false; $('#register').disabled = false; }
+  }
+  async function announce(btn) {
+    try { const r = await api('/api/grievance/' + state.result.grievance_id + '/speak'); SSVoice.say(r.words, { b64: r.audio_b64, btn }); }
+    catch (e) { say('तुमची तक्रार नोंदवली गेली आहे. धन्यवाद.', btn); }
+  }
   function render() {
     const g = state.result; if (!g) return;
     const pick = o => t(o.en, o.mr), na = v => (v === 'नमूद नाही' ? t('Not stated', v) : v);
     const rows = [[t('Department', 'विभाग'), pick(g.department)], [t('Location', 'ठिकाण'), na(g.location)], [t('Duration', 'कालावधी'), na(g.duration)], [t('Action requested', 'अपेक्षित कारवाई'), na(g.requested_action)]];
-    $('#receipt').innerHTML = `<div class="gok"><b>${esc(t('Your grievance is registered', 'तुमची तक्रार नोंदवली गेली आहे'))}</b>
+    $('#receipt').innerHTML = `<div class="gok"><b>${esc(t('Your grievance is registered. Thank you.', 'तुमची तक्रार नोंदवली गेली आहे. धन्यवाद.'))}</b>
       <div class="row"><span class="gid">${esc(g.grievance_id)}</span><button class="say" type="button" id="readNo" aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div></div>
       ${g.analysis_mode === 'manual-review' ? `<p class="gnote">${esc(t('Automatic analysis was not available. An officer will review it.', 'स्वयंचलित विश्लेषण उपलब्ध नव्हते. अधिकारी तपासतील.'))}</p>` : ''}
       <div class="gchips"><span class="gchip">${esc(pick(g.category))}</span><span class="gchip ${esc(g.priority.key)}">${esc(pick(g.priority))}</span></div>
-      <p lang="mr">${esc(g.summary_mr)}</p><dl class="gdl">${rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>`;
-    $('#readNo').addEventListener('click', async () => {
-      try { const r = await api('/api/grievance/' + g.grievance_id + '/speak'); speak(r.words, r.audio_b64); } catch (e) {}
-    });
+      <p lang="mr">${esc(g.summary_mr)}</p>
+      <div class="livecap"><small>${esc(t('What you said', 'तुम्ही सांगितले'))}</small><p lang="mr">${esc(g.transcript)}</p></div>
+      <dl class="gdl">${rows.map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('')}</dl>`;
+    $('#readNo').addEventListener('click', e => announce(e.currentTarget));
   }
   $('#again').addEventListener('click', () => location.reload());
 
-  /* ---- scheme context, language ---- */
+  /* ---------- scheme context, language ---------- */
   async function schemeBadge() {
     if (!state.scheme) return;
     try {
@@ -150,6 +259,6 @@
       if (x) { const el = $('#schemeBadge'); el.textContent = t('Scheme', 'योजना') + ': ' + t(x.name_en || x.id, x.name_mr || x.id); el.hidden = false; }
     } catch (e) {}
   }
-  document.addEventListener('langchange', () => { if (!rec) idle(); render(); schemeBadge(); });
-  idle(); schemeBadge();
+  document.addEventListener('langchange', () => { render(); schemeBadge(); });
+  schemeBadge();
 })();

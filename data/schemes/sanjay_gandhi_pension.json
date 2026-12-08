@@ -1,7 +1,7 @@
 {
  "id": "sanjay_gandhi_pension",
- "name_mr": "संजय गांधी निराधार / ज्येष्ठ नागरिक पेन्शन (नमुना)",
- "name_en": "Sanjay Gandhi Niradhar / senior-citizen pension (sample)",
+ "name_mr": "संजय गांधी निराधार / ज्येष्ठ नागरिक पेन्शन",
+ "name_en": "Sanjay Gandhi Niradhar / senior-citizen pension",
  "status": "SAMPLE",
  "disclaimer_mr": "हा फक्त नमुना आहे, अधिकृत माहिती नाही. वय, उत्पन्न मर्यादा वगैरे आकडे तपासलेले नाहीत. तहसील कार्यालयात खात्री करा.",
  "disclaimer_en": "SAMPLE only, not official. Age, income cap and other numbers are UNVERIFIED placeholders. Confirm at the Tahsil office.",
@@ -107,7 +107,7 @@
    "field": "age",
    "min": 65,
    "severity": "high",
-   "mr": "वय {age} वर्षे आहे; या नमुना योजनेसाठी किमान {min} वर्षे (असत्यापित) हवे. पात्रता तपासा.",
+   "mr": "वय {age} वर्षे आहे; या योजनेसाठी किमान {min} वर्षे हवे. पात्रता तपासा.",
    "en": "Age {age} is below {min} (UNVERIFIED placeholder); check eligibility.",
    "missing": {
     "id": "R-PEN-MISSING-AGE",
@@ -124,7 +124,7 @@
    "field": "income",
    "value": 21000,
    "severity": "high",
-   "mr": "कुटुंबाचे उत्पन्न ₹{income:,} आहे; नमुना मर्यादा ₹{cap:,} (असत्यापित) आहे.",
+   "mr": "कुटुंबाचे उत्पन्न ₹{income:,} आहे; मर्यादा ₹{cap:,} आहे.",
    "en": "Family income Rs {income:,} exceeds placeholder cap Rs {cap:,} (UNVERIFIED).",
    "missing": {
     "id": "R-PEN-MISSING-INCOME",

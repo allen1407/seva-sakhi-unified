@@ -7,9 +7,10 @@
 <script>try{var l=localStorage.getItem('ss-lang');if(l)document.documentElement.lang=l}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/site.css">
-<link rel="stylesheet" href="/static/css/app.css">
-<link rel="stylesheet" href="/static/css/grievance.css">
+<link rel="stylesheet" href="/static/css/site.css?v=2">
+<link rel="stylesheet" href="/static/css/voice.css?v=2">
+<link rel="stylesheet" href="/static/css/app.css?v=2">
+<link rel="stylesheet" href="/static/css/grievance.css?v=2">
 </head>
 <body>
 
@@ -33,85 +34,88 @@
 <main class="app-main">
   <div class="lattice" style="width:760px;height:760px;right:-240px;top:-200px"></div>
   <div class="glow" style="width:640px;height:640px;left:-240px;top:-60px"></div>
-  <div class="wrap">
+  <div class="wrap" style="max-width:860px">
     <header class="app-head">
-      <span class="eyebrow"><span class="en">Grievance · 4 steps</span><span class="mr">तक्रार · ४ पावले</span></span>
+      <span class="eyebrow"><span class="en">Grievance</span><span class="mr">तक्रार नोंदणी</span></span>
       <h1 class="h2" style="margin:16px 0 10px"><span class="en">Something stuck? Tell us.</span><span class="mr">अडचण आली? आम्हाला सांगा.</span></h1>
-      <p class="lede"><span class="en">Speak your grievance in Marathi, check the text, and get a grievance number.</span><span class="mr">तुमची तक्रार मराठीत बोला, मजकूर तपासा आणि तक्रार क्रमांक मिळवा.</span></p>
-      <div class="badges">
-        <span class="badge warn"><svg class="i"><use href="#i-alert"/></svg><span class="en">Prototype: not an official government channel</span><span class="mr">प्रोटोटाइप: अधिकृत शासकीय माध्यम नाही</span></span>
-        <span class="badge" id="schemeBadge" hidden></span>
-      </div>
+      <p class="lede"><span class="en">Answer a few questions by voice, or fill it in yourself.</span><span class="mr">काही प्रश्नांची बोलून उत्तरे द्या, किंवा स्वतः भरा.</span></p>
+      <div class="badges"><span class="badge" id="schemeBadge" hidden></span></div>
     </header>
-    <div class="layout">
-      <aside class="stepper" aria-label="Steps">
-        <div class="stp on" data-step="1"><span class="sn">१</span><span><b><span class="en">Details</span><span class="mr">माहिती</span></b><small><span class="en">Name and consent</span><span class="mr">नाव आणि संमती</span></small></span></div>
-        <div class="stp" data-step="2"><span class="sn">२</span><span><b><span class="en">Speak</span><span class="mr">बोला</span></b><small><span class="en">Say it in Marathi</span><span class="mr">मराठीत सांगा</span></small></span></div>
-        <div class="stp" data-step="3"><span class="sn">३</span><span><b><span class="en">Check</span><span class="mr">तपासा</span></b><small><span class="en">Review the text</span><span class="mr">मजकूर पाहा</span></small></span></div>
-        <div class="stp" data-step="4"><span class="sn">४</span><span><b><span class="en">Done</span><span class="mr">नोंद</span></b><small><span class="en">Get your number</span><span class="mr">क्रमांक मिळवा</span></small></span></div>
-      </aside>
-      <section class="stage">
 
-        <div class="panel on" id="g1">
-          <div class="card"><div class="core">
-            <div class="instr"><span class="en">Enter your name and mobile number, and give consent.</span><span class="mr">तुमचे नाव आणि मोबाईल क्रमांक टाका आणि संमती द्या.</span>
-              <button class="say" type="button" data-say="तुमचे नाव आणि मोबाईल क्रमांक टाका आणि संमती द्या." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
-            <form class="form" id="details" novalidate>
-              <label><span class="lab"><span class="en">Full name</span><span class="mr">पूर्ण नाव</span></span><input name="name" autocomplete="name" maxlength="80"></label>
-              <label><span class="lab"><span class="en">Mobile number</span><span class="mr">मोबाईल क्रमांक</span></span><input name="phone" type="tel" inputmode="tel" maxlength="16" autocomplete="tel"></label>
-              <label><span class="lab"><span class="en">Village / area (optional)</span><span class="mr">गाव / वाडी (ऐच्छिक)</span></span><input name="village" maxlength="80"></label>
-              <div class="toggles"><label class="tg"><input type="checkbox" name="consent"><span class="sw"></span><span><span class="en">I agree that my voice recording is saved with this grievance, and that officers can hear it.</span><span class="mr">या तक्रारीसोबत माझा आवाज साठवला जाईल आणि अधिकारी तो ऐकू शकतील, हे मला मान्य आहे.</span></span></label></div>
-              <p class="gerr" id="err1" role="alert" hidden></p>
-              <div class="rowbtn"><button class="btn saffron" type="submit"><span class="en">Next: speak</span><span class="mr">पुढे: बोला</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button></div>
-            </form>
-          </div></div>
-        </div>
+    <div class="consent" id="consent"><span class="cico"><svg class="i"><use href="#i-lock"/></svg></span>
+      <div><b><span class="en">Before you start</span><span class="mr">सुरू करण्यापूर्वी</span></b><p><span class="en">Your voice is used to register your grievance. The recording is saved with it, and only the concerned officers can hear it.</span><span class="mr">तुमचा आवाज तक्रार नोंदवण्यासाठी वापरला जातो. रेकॉर्डिंग तक्रारीसोबत साठवले जाते आणि ते फक्त संबंधित अधिकारी ऐकू शकतात.</span></p></div>
+      <button class="say" type="button" data-say="तुमचा आवाज तक्रार नोंदवण्यासाठी वापरला जातो. रेकॉर्डिंग तक्रारीसोबत साठवले जाते आणि ते फक्त संबंधित अधिकारी ऐकू शकतात." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button>
+      <button class="btn sm" id="agree" type="button"><span class="en">I agree</span><span class="mr">मला मान्य आहे</span><span class="ic"><svg class="i"><use href="#i-check"/></svg></span></button></div>
 
-        <div class="panel" id="g2">
-          <div class="card"><div class="core">
-            <div class="instr"><span class="en">Press the microphone and say what the problem is, where it is and since when. Press again to stop.</span><span class="mr">माइक दाबा. समस्या काय आहे, कुठे आहे आणि कधीपासून आहे ते सांगा. थांबण्यासाठी पुन्हा दाबा.</span>
-              <button class="say" type="button" data-say="माइक दाबा. समस्या काय आहे, कुठे आहे आणि कधीपासून आहे ते सांगा. थांबण्यासाठी पुन्हा दाबा." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
-            <div class="micwrap">
-              <button class="orb" id="gMic" type="button" aria-label="Microphone"><span class="ring"></span><span class="ring r2"></span><svg class="i" style="width:34px;height:34px"><use href="#i-mic"/></svg></button>
-              <div class="micstat" id="gStat" aria-live="polite"></div>
+    <div id="entry">
+      <div class="seg modeseg" id="modeSeg" role="tablist" aria-label="How to register">
+        <button role="tab" type="button" aria-selected="true" data-mode="talk"><svg class="i"><use href="#i-mic"/></svg><span class="en">Talk it through</span><span class="mr">बोलून भरा</span></button>
+        <button role="tab" type="button" aria-selected="false" data-mode="form"><svg class="i"><use href="#i-doc"/></svg><span class="en">Fill it myself</span><span class="mr">मी स्वतः भरतो/भरते</span></button>
+      </div>
+
+      <div id="talk" role="tabpanel">
+        <div class="card"><div class="core">
+          <div id="dStart">
+            <div class="instr"><span class="en">I will ask you one question at a time: your name, mobile number, village and your grievance. Answer by voice or by typing.</span><span class="mr">मी तुम्हाला एकेक प्रश्न विचारीन: नाव, मोबाईल क्रमांक, गाव आणि तुमची तक्रार. बोलून किंवा टाईप करून उत्तर द्या.</span>
+                <button class="say" type="button" data-say="मी तुम्हाला एकेक प्रश्न विचारीन: नाव, मोबाईल क्रमांक, गाव आणि तुमची तक्रार. बोलून किंवा टाईप करून उत्तर द्या." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+            <div class="rowbtn" style="margin-top:0"><button class="btn saffron" type="button" id="dBegin"><span class="en">Start talking</span><span class="mr">बोलायला सुरू करा</span><span class="ic"><svg class="i"><use href="#i-mic"/></svg></span></button></div>
+          </div>
+          <div id="dMain" hidden>
+            <div class="dprog"><div class="dots" id="dDots" aria-hidden="true"></div><span id="dCount"></span></div>
+            <div class="dq" aria-live="polite" aria-atomic="true"><div class="mrq marathi-serif" id="dQmr"></div><div class="enq" id="dQen"></div></div>
+            <div id="dTips" hidden><div class="tips"><b><span class="en">While speaking, mention:</span><span class="mr">बोलताना सांगा:</span></b><span><span class="en">What the problem is</span><span class="mr">समस्या काय आहे</span></span><span><span class="en">Where (village / area)</span><span class="mr">कुठे (गाव / वाडी)</span></span><span><span class="en">Since when</span><span class="mr">कधीपासून</span></span><span><span class="en">What you want done</span><span class="mr">तुम्हाला काय हवे</span></span><button class="say" type="button" data-say="बोलताना सांगा: समस्या काय आहे, कुठे आहे, कधीपासून आहे, आणि तुम्हाला काय हवे आहे." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div></div>
+            <div class="dconfirm" id="dConfirm" hidden>
+              <div class="cval" id="dVal" lang="mr"></div>
+              <div class="cbtns">
+                <button class="yn yes" id="dYes" type="button"><b>हो</b><small><span class="en">Yes, correct</span><span class="mr">बरोबर आहे</span></small></button>
+                <button class="yn no" id="dNo" type="button"><b>नाही</b><small><span class="en">No, change it</span><span class="mr">बदलायचे आहे</span></small></button>
+              </div>
             </div>
-            <audio id="preview" controls hidden></audio>
-            <p class="gerr" id="err2" role="alert" hidden></p>
-            <div class="rowbtn">
-              <button class="btn ghost sm" type="button" data-back="1"><span class="en">Back</span><span class="mr">मागे</span><span class="ic"><svg class="i"><use href="#i-home"/></svg></span></button>
-              <button class="btn ghost sm" type="button" id="typeInstead"><span class="en">Type instead</span><span class="mr">टाईप करा</span><span class="ic"><svg class="i"><use href="#i-doc"/></svg></span></button>
-              <button class="btn saffron" type="button" id="toCheck" disabled><span class="en">Next: check the text</span><span class="mr">पुढे: मजकूर तपासा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button>
+            <div class="micwrap"><button class="orb" id="dMic" type="button" aria-label="Microphone"><span class="ring"></span><span class="ring r2"></span><svg class="i" style="width:34px;height:34px"><use href="#i-mic"/></svg></button><div class="micstat" id="dStat" aria-live="polite"></div></div>
+            <p class="gerr" id="dErr" role="alert" hidden></p>
+            <form class="typed" id="dTyped"><input id="dIn" autocomplete="off" aria-label="Your answer"><button class="btn sm" type="submit"><span class="en">Send</span><span class="mr">पाठवा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button></form>
+            <div class="rowbtn dctl">
+              <button class="btn ghost sm" type="button" id="dRepeat"><span class="en">Repeat</span><span class="mr">पुन्हा ऐका</span><span class="ic"><svg class="i"><use href="#i-speaker"/></svg></span></button>
+              <button class="btn ghost sm" type="button" id="dBack"><span class="en">Back</span><span class="mr">मागे</span><span class="ic"><svg class="i"><use href="#i-home"/></svg></span></button>
+              <button class="btn ghost sm" type="button" id="dSkip"><span class="en">Skip</span><span class="mr">वगळा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button>
             </div>
-          </div></div>
-        </div>
+          </div>
+        </div></div>
+      </div>
 
-        <div class="panel" id="g3">
-          <div class="card"><div class="core">
-            <div class="instr"><span class="en">This is what we understood. Correct any mistake, then register.</span><span class="mr">तुमचे बोलणे आम्ही असे समजलो. चूक असल्यास दुरुस्त करा आणि मग तक्रार नोंदवा.</span>
-              <button class="say" type="button" data-say="तुमचे बोलणे आम्ही असे समजलो. चूक असल्यास दुरुस्त करा आणि मग तक्रार नोंदवा." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
-            <p class="gnote" id="mockNote" hidden><span class="en">Demo mode: speech is not transcribed. Please type your grievance in Marathi.</span><span class="mr">डेमो मोड: आवाजाचे मजकुरात रूपांतर होत नाही. कृपया तक्रार मराठीत टाईप करा.</span></p>
-            <textarea id="gText" lang="mr" rows="7" maxlength="4000" aria-label="Grievance"></textarea>
-            <p class="gerr" id="err3" role="alert" hidden></p>
-            <div class="rowbtn">
-              <button class="btn ghost sm" type="button" data-back="2"><span class="en">Speak again</span><span class="mr">पुन्हा बोला</span><span class="ic"><svg class="i"><use href="#i-mic"/></svg></span></button>
-              <button class="btn saffron" type="button" id="register"><span class="en">Register grievance</span><span class="mr">तक्रार नोंदवा</span><span class="ic"><svg class="i"><use href="#i-check"/></svg></span></button>
-            </div>
-          </div></div>
-        </div>
+      <div id="manual" role="tabpanel" hidden>
+        <div class="card"><div class="core">
+          <div class="instr"><span class="en">Fill in your name and mobile number. Then type your grievance, or press the microphone and speak it.</span><span class="mr">तुमचे नाव आणि मोबाईल क्रमांक भरा. मग तक्रार टाईप करा, किंवा माइक दाबून बोला.</span>
+                <button class="say" type="button" data-say="तुमचे नाव आणि मोबाईल क्रमांक भरा. मग तक्रार टाईप करा, किंवा माइक दाबून बोला." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+          <form class="form" id="manualForm" novalidate>
+            <label><span class="lab"><span class="en">Full name</span><span class="mr">पूर्ण नाव</span></span><input name="name" autocomplete="name" maxlength="80"></label>
+            <label><span class="lab"><span class="en">Mobile number</span><span class="mr">मोबाईल क्रमांक</span></span><input name="phone" type="tel" inputmode="tel" maxlength="16" autocomplete="tel"></label>
+            <label><span class="lab"><span class="en">Village / area (optional)</span><span class="mr">गाव / वाडी (ऐच्छिक)</span></span><input name="village" maxlength="80"></label>
+          </form>
+          <div class="tips"><b><span class="en">While speaking, mention:</span><span class="mr">बोलताना सांगा:</span></b><span><span class="en">What the problem is</span><span class="mr">समस्या काय आहे</span></span><span><span class="en">Where (village / area)</span><span class="mr">कुठे (गाव / वाडी)</span></span><span><span class="en">Since when</span><span class="mr">कधीपासून</span></span><span><span class="en">What you want done</span><span class="mr">तुम्हाला काय हवे</span></span><button class="say" type="button" data-say="बोलताना सांगा: समस्या काय आहे, कुठे आहे, कधीपासून आहे, आणि तुम्हाला काय हवे आहे." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+          <div class="micwrap"><button class="orb" id="mMic" type="button" aria-label="Microphone"><span class="ring"></span><span class="ring r2"></span><svg class="i" style="width:34px;height:34px"><use href="#i-mic"/></svg></button><div class="micstat" id="mStat" aria-live="polite"></div></div>
+          <textarea id="gText" lang="mr" rows="6" maxlength="4000" aria-label="Grievance"></textarea>
+          <p class="gerr" id="mErr" role="alert" hidden></p>
+          <div class="rowbtn"><button class="btn saffron" type="button" id="register"><span class="en">Register grievance</span><span class="mr">तक्रार नोंदवा</span><span class="ic"><svg class="i"><use href="#i-check"/></svg></span></button></div>
+        </div></div>
+      </div>
+    </div>
 
-        <div class="panel" id="g4">
-          <div class="card"><div class="core">
-            <div id="receipt" aria-live="polite"></div>
-            <div class="rowbtn"><button class="btn ghost" type="button" id="again"><span class="en">Register another</span><span class="mr">नवीन तक्रार नोंदवा</span><span class="ic"><svg class="i"><use href="#i-mic"/></svg></span></button></div>
-          </div></div>
-        </div>
-
-      </section>
+    <div id="done" hidden>
+      <div class="card"><div class="core">
+        <div id="receipt" aria-live="polite"></div>
+        <div class="rowbtn"><button class="btn ghost" type="button" id="again"><span class="en">Register another</span><span class="mr">नवीन तक्रार नोंदवा</span><span class="ic"><svg class="i"><use href="#i-mic"/></svg></span></button></div>
+      </div></div>
     </div>
   </div>
 </main>
 
-<script src="/static/js/common.js"></script>
-<script src="/static/js/grievance.js"></script>
+<script src="/static/js/common.js?v=2"></script>
+<script src="/static/js/voice.js?v=2"></script>
+<script src="/static/js/grievance.js?v=2"></script>
+<script>
+SSVoice.welcome({ id: 'grievance', title: 'तक्रार नोंदणीमध्ये स्वागत आहे', text: 'नमस्कार, तक्रार नोंदणीमध्ये आपले स्वागत आहे. आधी मला मान्य आहे हे बटण दाबा. बोलून तक्रार नोंदवण्यासाठी बोलायला सुरू करा हे बटण दाबा. स्वतः भरायचे असल्यास मी स्वतः भरतो हे बटण निवडा.',
+  actions: [{ label: 'सुरू करा' }, { label: 'योजना मदत', href: '/app' }] });
+</script>
 </body>
 </html>

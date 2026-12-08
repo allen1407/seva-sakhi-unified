@@ -10,7 +10,7 @@ from fastapi.responses import Response
 from sqlalchemy import select
 
 from .. import config, reqlog, schemes, speech
-from . import analysis, audio as audio_utils, db, stt
+from . import analysis, answers, audio as audio_utils, db, stt
 from .errors import fail
 
 router = APIRouter(prefix="/api/grievance", tags=["grievance"])
@@ -68,6 +68,32 @@ def transcribe(audio: UploadFile = File(...)):
     return {"transcript": text, "mock": mock}
 
 
+ANSWER_FIELDS = ("name", "phone", "village", "problem", "confirm")
+
+
+@router.post("/answer")
+def answer(field: str = Form(...), text: str = Form(""), audio: UploadFile | None = File(None)):
+    """One turn of the spoken conversation. Short answers ("हो") are fine here, unlike a full recording."""
+    if field not in ANSWER_FIELDS:
+        raise fail("unknown_field")
+    heard, mock = " ".join(text.split()), False
+    if not heard and audio is not None:
+        pcm = _load(audio)
+        if pcm.duration > MAX_SECONDS + 5:
+            raise fail("audio_too_long")
+        if audio_utils.peak_level(pcm) < SILENCE_PEAK:
+            raise fail("no_speech")
+        if field == "problem":
+            heard = stt.transcribe(pcm)
+        elif speech.active() != "mock":
+            try:
+                heard = speech.speech_to_text(pcm.to_wav(), "answer.wav", "audio/wav")[0]
+            except speech.SpeechError:
+                raise fail("speech_failed", 502)
+        mock = speech.active() == "mock"
+    return {"heard": heard, "mock": mock, **answers.parse(field, heard)}
+
+
 @router.post("/register")
 def register(name: str = Form(""), phone: str = Form(""), village: str = Form(""), scheme: str = Form(""),
              transcript: str = Form(""), consent: bool = Form(False), audio: UploadFile | None = File(None)):
@@ -105,7 +131,7 @@ def readback(gid: str):
             raise fail("not_found", 404)
     _, year, num = gid.split("-")
     spoken = lambda v: " ".join(MARATHI_DIGITS[int(c)] for c in v)
-    words = f"तुमची तक्रार नोंदवली गेली आहे. तुमचा तक्रार क्रमांक जी आर व्ही, {spoken(year)}, {spoken(num)}."
+    words = f"तुमची तक्रार नोंदवली गेली आहे. तुमचा तक्रार क्रमांक जी आर व्ही, {spoken(year)}, {spoken(num)}. धन्यवाद."
     wav = None
     try:
         wav, _ = speech.text_to_speech(words)

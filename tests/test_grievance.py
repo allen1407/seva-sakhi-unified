@@ -67,3 +67,25 @@ def test_officer_needs_key():
     assert c.get("/api/grievance/officer/list", headers=h).json()[0]["phone"] == "9876543210"
     assert c.get(f"/api/grievance/officer/{gid}/audio", headers=h).content[:4] == b"RIFF"
     assert c.get(f"/api/grievance/officer/{gid}/audio").status_code == 401
+
+
+def ask(field, text):
+    return c.post("/api/grievance/answer", data={"field": field, "text": text}).json()
+
+
+def test_spoken_answers_are_understood():
+    assert ask("name", "माझे नाव सुनिता जाधव आहे.")["value"] == "सुनिता जाधव"
+    assert ask("phone", "98765 43210")["value"] == "9876543210"
+    assert ask("phone", "नऊ आठ सात सहा पाच चार तीन दोन एक शून्य")["value"] == "9876543210"
+    assert ask("phone", "माझा मोबाईल नंबर ९८७६५४३२१० आहे")["value"] == "9876543210"
+    assert not ask("phone", "बारा तेरा")["ok"]
+    assert ask("village", "वगळा")["command"] == "skip"
+    assert ask("confirm", "हो")["value"] is True
+    assert ask("confirm", "नाही")["value"] is False
+    assert ask("problem", TEXT)["ok"]
+    assert not ask("problem", "The road is broken here")["ok"]
+
+
+def test_short_audio_answer_is_accepted():
+    r = c.post("/api/grievance/answer", data={"field": "confirm"}, files={"audio": ("a.wav", wav(0.8), "audio/wav")})
+    assert r.status_code == 200 and r.json()["mock"] is True

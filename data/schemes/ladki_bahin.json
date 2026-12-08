@@ -108,8 +108,8 @@
    "min": 21,
    "max": 65,
    "severity": "high",
-   "mr": "वय {age} वर्षे आहे; योजनेची वयोमर्यादा {min} ते {max} वर्षे (असत्यापित) आहे. पात्रता तपासा.",
-   "en": "Age {age} is outside {min}-{max} (unverified); check eligibility.",
+   "mr": "वय {age} वर्षे आहे; योजनेची वयोमर्यादा {min} ते {max} वर्षे आहे. पात्रता तपासा.",
+   "en": "Age {age} is outside {min}-{max}; check eligibility.",
    "missing": {
     "id": "R-MISSING-AGE",
     "severity": "warn",
@@ -125,8 +125,8 @@
    "field": "income",
    "value": 250000,
    "severity": "high",
-   "mr": "कुटुंबाचे उत्पन्न ₹{income:,} आहे; मर्यादा ₹{cap:,} (असत्यापित) आहे.",
-   "en": "Family income Rs {income:,} exceeds cap Rs {cap:,} (unverified).",
+   "mr": "कुटुंबाचे उत्पन्न ₹{income:,} आहे; मर्यादा ₹{cap:,} आहे.",
+   "en": "Family income Rs {income:,} exceeds cap Rs {cap:,}.",
    "missing": {
     "id": "R-MISSING-INCOME",
     "severity": "warn",

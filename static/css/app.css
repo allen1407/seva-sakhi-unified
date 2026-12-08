@@ -44,7 +44,7 @@
 .examples .chipbtn{flex-direction:column;align-items:flex-start;gap:0;border-radius:18px;padding:10px 16px;text-align:left}
 .examples small{font-weight:500;color:var(--muted);font-size:12px}
 .typed{display:flex;gap:10px;align-items:center;margin-top:6px}
-input[type=text],input[type=number],input:not([type]){width:100%;padding:14px 18px;border-radius:999px;border:0;background:rgba(15,18,38,.045);
+input[type=text],input[type=number],input[type=tel],input:not([type]){width:100%;padding:14px 18px;border-radius:999px;border:0;background:rgba(15,18,38,.045);
   font:inherit;font-size:16px;box-shadow:inset 0 0 0 1px transparent;transition:all .5s var(--ease)}
 input:focus{outline:0;background:#fff;box-shadow:inset 0 0 0 2px var(--saffron)}
 #q{flex:1}

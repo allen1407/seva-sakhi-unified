@@ -25,7 +25,11 @@
     $$('#modeSeg [data-mode]').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === m));
     if (m !== 'talk') stopAudio();
   }
-  $('#modeSeg').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });
+  $('#modeSeg').addEventListener('click', e => {
+    const b = e.target.closest('[data-mode]'); if (!b) return;
+    setMode(b.dataset.mode);
+    const say = $$('#p3 .instr [data-say]').find(x => x.offsetParent !== null); if (say) speak(say.dataset.say);
+  });
   $('#modeSeg').addEventListener('keydown', e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const next = mode === 'talk' ? 'form' : 'talk'; if (next === 'talk' && !talkOk) return;
@@ -147,7 +151,9 @@
     try {
       const fd = new FormData(); fd.append('session_id', D.sess);
       if (blob) fd.append('audio', blob, 'speech.webm'); else fd.append('text', text);
-      show(await call('/api/dialog/turn', { method: 'POST', body: fd }), text);
+      const r = await call('/api/dialog/turn', { method: 'POST', body: fd });
+      if (blob) SSVoice.live($('#dMic').closest('.micwrap')).set(r.heard || '');
+      show(r, text);
     } catch (e) { setBusy(false); setStat(readyMsg()); toast(t('Something went wrong: ', 'काहीतरी चुकले: ') + e.message); }
   }
   async function typed(value) {
@@ -174,7 +180,7 @@
 
   function resetDialog() {
     stopAudio(); D.sess = null; D.last = null; D.busy = false; D.needTyped = false; D.pending = ''; D.seq++;
-    chat.innerHTML = ''; inp.value = ''; setStat('');
+    chat.innerHTML = ''; inp.value = ''; setStat(''); SSVoice.live($('#dMic').closest('.micwrap')).clear();
     $('#dStart').hidden = false; $('#dMain').hidden = true; $('#dDone').hidden = true; $('#dConfirm').hidden = true;
     $('#dTyped').classList.remove('attn'); $('#dBegin').disabled = false;
     $$('#dMain button, #dMain input').forEach(x => { x.disabled = false; });
@@ -218,14 +224,13 @@
       <div class="pc-head"><div class="pc-brand">सेवा सखी · Seva Sakhi</div><div class="pc-date">${esc(toMr(date))} · ${esc(date)}</div></div>
       <h1 class="pc-title">माझे अर्ज कार्ड<small>My application card</small></h1>
       <div class="pc-scheme"><b>${esc(sc.mr)}</b><span>${esc(sc.en)}</span></div>
-      ${sc.sample ? '<div class="pc-sample">नमुना – अधिकृत नाही<span>SAMPLE - not official</span></div>' : ''}
       <h2>कागदपत्रे<small>Documents to carry</small></h2>
       ${docs.length ? '<ul class="pc-docs">' + docs.map((x, i) => `<li><span class="pc-box${state.done.has(i) ? ' on' : ''}">${state.done.has(i) ? '✓' : ''}</span><span>${esc(x)}</span></li>`).join('') + '</ul>'
                     : '<p class="pc-none">यादी आणली नाही. Document list not loaded.</p>'}
       <h2>आढळलेल्या अडचणी<small>Problems found</small></h2>
       ${flags.length ? flags.map(f => `<div class="pc-flag ${esc(f.severity)}"><div class="pc-sev">${esc(sevMr(f.severity))} · ${esc(sevEn(f.severity))}</div><div class="pc-mr">${esc(safeFlag(f).mr)}</div><div class="pc-en">${esc(safeFlag(f).en)}</div></div>`).join('')
                      : '<p class="pc-none">काहीही अडचण आढळली नाही. No problems found.</p>'}
-      <p class="pc-foot">या कार्डवर कोणतीही वैयक्तिक माहिती (नाव, आधार क्रमांक) छापलेली नाही. No personal details are printed on this card.<br>${sc.sample ? 'नमुना – अधिकृत नाही / SAMPLE - not official. ' : ''}अंतिम माहितीसाठी तुमच्या सेविकेला विचारा. Please confirm with your sevika.</p>`;
+      <p class="pc-foot">या कार्डवर कोणतीही वैयक्तिक माहिती (नाव, आधार क्रमांक) छापलेली नाही. No personal details are printed on this card.<br>अंतिम माहितीसाठी तुमच्या सेविकेला विचारा. Please confirm with your sevika.</p>`;
   }
   function waText() {
     const sc = schemeInfo(), flags = (state.lastVerdict && state.lastVerdict.flags) || [], docs = state.checklist;
@@ -233,7 +238,6 @@
     L.push(flags.length ? 'अडचणी / Problems:' : 'काही अडचण आढळली नाही / No problems found');
     flags.slice(0, 5).forEach(f => { const g = safeFlag(f); L.push(`• ${g.mr}`, `  ${g.en}`); });
     if (docs.length) { L.push('', 'कागदपत्रे / Documents:'); docs.slice(0, 8).forEach((x, i) => L.push(`${state.done.has(i) ? '✔' : '☐'} ${x}`)); }
-    if (sc.sample) L.push('', 'नमुना – अधिकृत नाही / SAMPLE - not official');
     return L.join('\n');
   }
   document.addEventListener('click', e => {
