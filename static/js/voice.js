@@ -70,10 +70,13 @@
   document.body.appendChild(btn); paint();
   document.addEventListener('langchange', paint);
 
-  /* ---- spoken welcome: voice only, once per page per visit (counted when it has actually been heard) ---- */
+  /* ---- spoken welcome, voice only. Plays every time the site is opened or refreshed; moving between its pages
+     does not repeat a welcome that has already been heard. ---- */
   function welcome(o) {
     const key = 'ss-welcome-' + o.id;
-    try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+    const nav = performance.getEntriesByType('navigation')[0];
+    const insideSite = document.referrer.startsWith(location.origin + '/') && !(nav && nav.type === 'reload');
+    try { if (insideSite && sessionStorage.getItem(key)) return; } catch (e) {}
     say(o.text, { onStart: () => { try { sessionStorage.setItem(key, '1'); } catch (e) {} } });
   }
 
