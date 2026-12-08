@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Officer | सेवा सखी</title>
+<script>try{var l=localStorage.getItem('ss-lang');if(l)document.documentElement.lang=l}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/site.css">
+<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/grievance.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><span class="mark"><svg class="i"><use href="#i-knot"/></svg></span>
+    <span><span class="en">Seva Sakhi</span><span class="mr marathi-serif">सेवा सखी</span><small class="en">Officer view</small><small class="mr">अधिकारी दृश्य</small></span></a>
+  <div class="links">
+    <a href="/"><span class="en">Home</span><span class="mr">मुख्यपृष्ठ</span></a>
+    <a href="/app"><span class="en">Scheme help</span><span class="mr">योजना मदत</span></a>
+    <a href="/grievance"><span class="en">Grievance</span><span class="mr">तक्रार नोंदवा</span></a>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="mr" aria-pressed="false">मराठी</button></div>
+  <button class="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
+</nav>
+<div class="menu">
+  <a href="/"><span class="en">Home</span><span class="mr">मुख्यपृष्ठ</span></a>
+  <a href="/app"><span class="en">Scheme help</span><span class="mr">योजना मदत</span></a>
+  <a href="/grievance"><span class="en">Grievance</span><span class="mr">तक्रार नोंदवा</span></a>
+</div>
+
+<main class="app-main">
+  <div class="wrap">
+    <header class="app-head">
+      <span class="eyebrow"><span class="en">Officer view</span><span class="mr">अधिकारी दृश्य</span></span>
+      <h1 class="h2" style="margin:16px 0 10px"><span class="en">Registered grievances</span><span class="mr">नोंदवलेल्या तक्रारी</span></h1>
+    </header>
+    <div class="card"><div class="core">
+      <form class="typed" id="keyForm"><input id="key" type="password" autocomplete="off" aria-label="Officer key" placeholder="Officer key"><button class="btn sm" type="submit"><span class="en">Open</span><span class="mr">उघडा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button></form>
+      <p class="gerr" id="oErr" role="alert" hidden></p>
+      <ul class="glist" id="list"></ul>
+    </div></div>
+  </div>
+</main>
+
+<script src="/static/js/common.js"></script>
+<script src="/static/js/officer.js"></script>
+</body>
+</html>

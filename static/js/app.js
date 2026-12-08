@@ -132,6 +132,7 @@
     const low = r.found && r.confidence === 'low' ? `<span class="src none">${esc(t('Low match: please confirm with your sevika', 'कमी जुळणी: कृपया सेविकेकडून खात्री करा'))}</span>` : '';
     const el = bubble('bot', `<div>${esc(r.answer).replace(/\n/g, '<br>')}</div><div class="meta">${src}${low}<button class="say mini-say" aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>`);
     $('.say', el).addEventListener('click', ev => speak(r.answer, r.audio_b64, ev.currentTarget));
+    if (!r.found) el.insertAdjacentHTML('beforeend', `<a class="btn sm saffron" style="margin-top:10px" href="/grievance?scheme=${encodeURIComponent(state.scheme || '')}">${esc(t('Register a grievance', 'तक्रार नोंदवा'))}<span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></a>`);
   }
   const setStatus = s => { $('#micStatus').textContent = s; };
 
@@ -321,6 +322,7 @@
     seg.innerHTML = state.schemes.map(sc => `<button role="radio" aria-checked="${sc.id === state.scheme}" data-scheme="${esc(sc.id)}"><span class="en">${esc(sc.name_en || sc.name_mr)}</span><span class="mr">${esc(sc.name_mr || sc.name_en)}</span>${sc.status === 'SAMPLE' ? '<em class="chip-s">SAMPLE</em>' : ''}</button>`).join('');
   }
   function setScheme(id) {
+    const gl = document.getElementById('grievanceLink'); if (gl) gl.href = '/grievance?scheme=' + encodeURIComponent(id);
     if (id === state.scheme) return;
     state.scheme = id; try { sessionStorage.setItem(SCHEME_KEY, id); } catch (e) {}
     renderSchemes(); clearAll(false);
@@ -333,6 +335,7 @@
       state.schemes = list;
       let saved = null; try { saved = sessionStorage.getItem(SCHEME_KEY); } catch (e) {}
       state.scheme = list.some(x => x.id === saved) ? saved : (list.find(x => x.id === 'ladki_bahin') || list[0]).id;
+      const gl = document.getElementById('grievanceLink'); if (gl) gl.href = '/grievance?scheme=' + encodeURIComponent(state.scheme);
       renderSchemes(); renderExamples();
     } catch (e) { state.schemes = []; $('#schemeBar').hidden = true; }
     document.dispatchEvent(new CustomEvent('schemesready'));

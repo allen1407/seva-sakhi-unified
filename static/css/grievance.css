@@ -1,0 +1,21 @@
+/* Grievance and officer pages: only what site.css / app.css do not already cover. */
+div.stp{cursor:default}
+#gText{width:100%;margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;font:inherit;font-size:17px;line-height:1.7;resize:vertical;background:#fff;color:var(--ink)}
+#preview{display:block;width:100%;margin-top:12px}
+#preview[hidden]{display:none}
+.gerr{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--bad-soft);color:var(--bad);font-weight:600;font-size:14px}
+.gnote{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--warn-soft);color:var(--warn);font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.gid{font-size:clamp(26px,5vw,38px);font-weight:800;letter-spacing:-.02em}
+.gok{padding:18px;border-radius:20px;background:var(--ok-soft);color:var(--ok)}
+.gok .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--ink)}
+.gchips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 10px}
+.gchip{padding:4px 12px;border-radius:999px;background:var(--saffron-soft);color:var(--saffron-ink);font-weight:700;font-size:13px}
+.gchip.high,.gchip.critical{background:var(--warn-soft);color:var(--warn)}
+.gdl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+.gdl div{padding:10px 14px;border-radius:14px;background:rgba(15,18,38,.035)}
+.gdl dt{font-size:12px;color:var(--muted);font-weight:700}
+.gdl dd{font-weight:700}
+.glist{list-style:none;display:grid;gap:12px;margin-top:16px}
+.glist li{padding:16px;border:1px solid var(--line);border-radius:20px;background:#fff}
+.glist .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}

@@ -104,3 +104,22 @@ in Marathi words for yes/no confirmation, handles repeat/back/skip, then runs th
 - `app/postprocess.py` + `data/glossary_mr.txt` correct ASR output against scheme terms (applied to /api/ask audio).
 - `docs/RECORDING_SCRIPT.md` + `docs/manifest_template.csv`: voice recording kit for dialect evaluation; `python -m tools.eval_wer manifest.csv`.
 - `docs/MARATHI_REVIEW.md` + `docs/marathi_strings.csv`: every Marathi string for native-speaker proofreading.
+
+## Grievance service (merged from Takrar Setu)
+
+One site, two services: **scheme help** (`/app`) and **grievance registration** (`/grievance`), plus an **officer view** (`/officer`).
+"Stuck?" on the scheme page, and the button shown when no answer is found, open the grievance flow with the scheme filled in.
+
+Flow: name, phone and consent -> speak in Marathi (or type) -> check the text -> register -> number read back in Marathi words.
+
+- Code: `app/grievance/` (API, transcription of up to 90 s, analysis, storage), `static/grievance.html`, `static/officer.html`.
+- Speech uses the same providers as the rest of the app. With Sarvam, non-Devanagari speech (for example English) is rejected.
+  In `MOCK_MODE` nothing is transcribed and the citizen types.
+- Analysis (category, department, urgency, summary) uses OpenRouter if `OPENROUTER_API_KEY` is set; otherwise the grievance is saved for manual review.
+- Storage: SQLite at `data/grievances.db`, or `DATABASE_URL` for Postgres. `/officer` needs `OFFICER_KEY`.
+- **Privacy difference:** question audio is still never written. A grievance recording **is saved**, only with the citizen's consent, for officers.
+- Endpoints: `POST /api/grievance/transcribe`, `POST /api/grievance/register`, `GET /api/grievance/{id}/speak`,
+  `GET /api/grievance/officer/list`, `GET /api/grievance/officer/{id}/audio` (header `X-Officer-Key`).
+- Tests: `tests/test_grievance.py`. Not yet reviewed by a native speaker: the new Marathi strings. Categories and departments are illustrative.
+
+On macOS or Linux: `python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt && cp .env.example .env && .venv/bin/python -m uvicorn app.main:app --port 8000`

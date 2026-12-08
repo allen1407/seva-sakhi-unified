@@ -1,0 +1,69 @@
+import math
+import os
+import struct
+import tempfile
+
+os.environ["MOCK_MODE"] = "1"
+os.environ["DATABASE_URL"] = "sqlite:///" + os.path.join(tempfile.mkdtemp(), "g.db")
+os.environ["OFFICER_KEY"] = "test-officer-key"
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.main import app  # noqa: E402
+
+c = TestClient(app)
+TEXT = "आमच्या गावात पाच दिवसांपासून पिण्याचे पाणी येत नाही."
+
+
+def wav(seconds=4, level=8000):
+    pcm = b"".join(struct.pack("<h", int(level * math.sin(i / 8))) for i in range(int(16000 * seconds)))
+    return struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + len(pcm), b"WAVE", b"fmt ", 16, 1, 1, 16000, 32000, 2, 16, b"data", len(pcm)) + pcm
+
+
+def register(**over):
+    data = {"name": "सुनिता जाधव", "phone": "98765 43210", "transcript": TEXT, "consent": "true", "scheme": "ladki_bahin", **over}
+    return c.post("/api/grievance/register", data=data, files={"audio": ("a.wav", wav(), "audio/wav")})
+
+
+def code(r):
+    return r.json()["detail"]["code"]
+
+
+def test_pages_served():
+    assert c.get("/grievance").status_code == 200 and c.get("/officer").status_code == 200
+
+
+def test_transcribe_mock_mode_lets_citizen_type():
+    r = c.post("/api/grievance/transcribe", files={"audio": ("a.wav", wav(), "audio/wav")})
+    assert r.json() == {"transcript": "", "mock": True}
+
+
+def test_transcribe_rejects_short_and_silent():
+    assert code(c.post("/api/grievance/transcribe", files={"audio": ("a.wav", wav(1), "audio/wav")})) == "audio_too_short"
+    assert code(c.post("/api/grievance/transcribe", files={"audio": ("a.wav", wav(level=0), "audio/wav")})) == "no_speech"
+
+
+def test_register_saves_for_manual_review_without_analysis():
+    j = register().json()
+    assert j["grievance_id"].startswith("GRV-") and j["analysis_mode"] == "manual-review"
+    assert j["scheme"] == "ladki_bahin" and j["has_audio"] and "phone" not in j and j["phone_masked"].endswith("43210")
+    spoken = c.get(f"/api/grievance/{j['grievance_id']}/speak").json()
+    assert "तक्रार क्रमांक" in spoken["words"]
+
+
+def test_register_validation():
+    assert code(register(consent="false")) == "consent_required"
+    assert code(register(phone="12345")) == "invalid_phone"
+    assert code(register(name="x")) == "invalid_name"
+    assert code(register(transcript="The road in my village is broken")) == "not_marathi_text"
+    assert register(scheme="nope").json()["scheme"] is None
+
+
+def test_officer_needs_key():
+    gid = register().json()["grievance_id"]
+    assert c.get("/api/grievance/officer/list").status_code == 401
+    assert c.get("/api/grievance/officer/list", headers={"X-Officer-Key": "wrong"}).status_code == 401
+    h = {"X-Officer-Key": "test-officer-key"}
+    assert c.get("/api/grievance/officer/list", headers=h).json()[0]["phone"] == "9876543210"
+    assert c.get(f"/api/grievance/officer/{gid}/audio", headers=h).content[:4] == b"RIFF"
+    assert c.get(f"/api/grievance/officer/{gid}/audio").status_code == 401

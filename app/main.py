@@ -5,10 +5,12 @@ from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from .grievance import api as grievance_api
 from . import bhashini, config, dialog_api, postprocess, readback as rb, reqlog, retrieval, sarvam, schemes, shield, speech
 
 app = FastAPI(title="Seva Sakhi")
 app.include_router(dialog_api.router)
+app.include_router(grievance_api.router)
 STATIC = Path(__file__).resolve().parent.parent / "static"
 
 CONF_MIN_COVERAGE = 0.6  # share of query words found in top chunk to call the match strong (tune with real data)
@@ -35,6 +37,16 @@ def index():
 @app.get("/app")
 def app_page():
     return _page("app.html")
+
+
+@app.get("/grievance")
+def grievance_page():
+    return _page("grievance.html")
+
+
+@app.get("/officer")
+def officer_page():
+    return _page("officer.html")
 
 
 @app.get("/api/health")
