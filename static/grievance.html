@@ -7,10 +7,10 @@
 <script>try{var l=localStorage.getItem('ss-lang');if(l)document.documentElement.lang=l}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/site.css?v=2">
-<link rel="stylesheet" href="/static/css/voice.css?v=2">
-<link rel="stylesheet" href="/static/css/app.css?v=2">
-<link rel="stylesheet" href="/static/css/grievance.css?v=2">
+<link rel="stylesheet" href="/static/css/site.css?v=4">
+<link rel="stylesheet" href="/static/css/voice.css?v=4">
+<link rel="stylesheet" href="/static/css/app.css?v=4">
+<link rel="stylesheet" href="/static/css/grievance.css?v=4">
 </head>
 <body>
 
@@ -49,8 +49,8 @@
 
     <div id="entry">
       <div class="seg modeseg" id="modeSeg" role="tablist" aria-label="How to register">
-        <button role="tab" type="button" aria-selected="true" data-mode="talk"><svg class="i"><use href="#i-mic"/></svg><span class="en">Talk it through</span><span class="mr">बोलून भरा</span></button>
-        <button role="tab" type="button" aria-selected="false" data-mode="form"><svg class="i"><use href="#i-doc"/></svg><span class="en">Fill it myself</span><span class="mr">मी स्वतः भरतो/भरते</span></button>
+        <button role="tab" type="button" aria-selected="true" data-mode="talk"><span class="bnum">१</span><span class="en">Talk it through</span><span class="mr">बोलून भरा</span></button>
+        <button role="tab" type="button" aria-selected="false" data-mode="form"><span class="bnum">२</span><span class="en">Fill it myself</span><span class="mr">मी स्वतः भरतो/भरते</span></button>
       </div>
 
       <div id="talk" role="tabpanel">
@@ -110,12 +110,11 @@
   </div>
 </main>
 
-<script src="/static/js/common.js?v=2"></script>
-<script src="/static/js/voice.js?v=2"></script>
-<script src="/static/js/grievance.js?v=2"></script>
+<script src="/static/js/common.js?v=4"></script>
+<script src="/static/js/voice.js?v=4"></script>
+<script src="/static/js/grievance.js?v=4"></script>
 <script>
-SSVoice.welcome({ id: 'grievance', title: 'तक्रार नोंदणीमध्ये स्वागत आहे', text: 'नमस्कार, तक्रार नोंदणीमध्ये आपले स्वागत आहे. आधी मला मान्य आहे हे बटण दाबा. बोलून तक्रार नोंदवण्यासाठी बोलायला सुरू करा हे बटण दाबा. स्वतः भरायचे असल्यास मी स्वतः भरतो हे बटण निवडा.',
-  actions: [{ label: 'सुरू करा' }, { label: 'योजना मदत', href: '/app' }] });
+SSVoice.welcome({ id: 'grievance', text: 'नमस्कार, तक्रार नोंदणीमध्ये आपले स्वागत आहे. आधी मला मान्य आहे हे बटण दाबा. त्यानंतर, बोलून तक्रार नोंदवण्यासाठी पहिले बटण दाबा. स्वतः भरण्यासाठी दुसरे बटण दाबा.' });
 </script>
 </body>
 </html>

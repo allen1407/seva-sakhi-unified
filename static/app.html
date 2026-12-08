@@ -7,9 +7,9 @@
 <script>try{var l=localStorage.getItem('ss-lang');if(l)document.documentElement.lang=l}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/site.css?v=2">
-<link rel="stylesheet" href="/static/css/voice.css?v=2">
-<link rel="stylesheet" href="/static/css/app.css?v=2">
+<link rel="stylesheet" href="/static/css/site.css?v=4">
+<link rel="stylesheet" href="/static/css/voice.css?v=4">
+<link rel="stylesheet" href="/static/css/app.css?v=4">
 </head>
 <body>
 
@@ -56,7 +56,7 @@
         <button class="stp" data-go="2"><span class="sn">२</span><span><b><span class="en">Documents</span><span class="mr">कागदपत्रे</span></b><small><span class="en">What to carry</span><span class="mr">काय सोबत न्यायचे</span></small></span></button>
         <button class="stp" data-go="3"><span class="sn">३</span><span><b><span class="en">Check form</span><span class="mr">अर्ज तपासा</span></b><small><span class="en">Find mistakes first</span><span class="mr">आधी चुका शोधा</span></small></span></button>
         <button class="stp" data-go="4"><span class="sn">४</span><span><b><span class="en">Hear numbers</span><span class="mr">आकडे ऐका</span></b><small><span class="en">Confirm every digit</span><span class="mr">प्रत्येक अंक तपासा</span></small></span></button>
-        <a class="stp" id="grievanceLink" href="/grievance" style="text-decoration:none"><span class="sn"><svg class="i"><use href="#i-alert"/></svg></span><span><b><span class="en">Stuck?</span><span class="mr">अडचण आहे?</span></b><small><span class="en">Register a grievance</span><span class="mr">तक्रार नोंदवा</span></small></span></a>
+        <a class="stp" id="grievanceLink" href="/grievance" style="text-decoration:none"><span class="sn">५</span><span><b><span class="en">Stuck?</span><span class="mr">अडचण आहे?</span></b><small><span class="en">Register a grievance</span><span class="mr">तक्रार नोंदवा</span></small></span></a>
         <div class="paisley thin" style="margin-top:8px"></div>
       </aside>
 
@@ -190,13 +190,12 @@
 <div class="optoast" id="opToast" role="alert" hidden><span id="opToastTxt"></span><button class="btn sm ghost" id="opStay"><span class="en">Stay</span><span class="mr">थांबा</span></button></div>
 <div id="printCard" aria-hidden="true"></div>
 
-<script src="/static/js/common.js?v=2"></script>
-<script src="/static/js/voice.js?v=2"></script>
-<script src="/static/js/app.js?v=2"></script>
-<script src="/static/js/extras.js?v=2"></script>
+<script src="/static/js/common.js?v=4"></script>
+<script src="/static/js/voice.js?v=4"></script>
+<script src="/static/js/app.js?v=4"></script>
+<script src="/static/js/extras.js?v=4"></script>
 <script>
-SSVoice.welcome({ id: 'app', title: 'योजना मदतीमध्ये स्वागत आहे', text: 'नमस्कार, योजना मदतीमध्ये आपले स्वागत आहे. आधी मला मान्य आहे हे बटण दाबा. प्रश्न विचारण्यासाठी मोठे माइक बटण दाबा. कागदपत्रे, अर्ज तपासा आणि आकडे ऐका यासाठी त्या त्या बटणावर दाबा. तक्रार नोंदवायची असल्यास अडचण आहे हे बटण दाबा.',
-  actions: [{ label: 'सुरू करा' }, { label: 'तक्रार नोंदवा', href: '/grievance' }] });
+SSVoice.welcome({ id: 'app', text: 'नमस्कार, योजना मदतीमध्ये आपले स्वागत आहे. आधी मला मान्य आहे हे बटण दाबा. प्रश्न विचारण्यासाठी पहिले बटण दाबा. कागदपत्रांसाठी दुसरे बटण, अर्ज तपासण्यासाठी तिसरे बटण, आकडे ऐकण्यासाठी चौथे बटण, आणि तक्रार नोंदवण्यासाठी पाचवे बटण दाबा.' });
 </script>
 </body>
 </html>

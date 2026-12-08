@@ -1,5 +1,6 @@
-/* Shared voice layer for every page: read-aloud with a mute button, a spoken welcome card and live captions.
-   Needs common.js (window.SS, toast). Browsers block sound before the first tap, so blocked speech plays on that tap. */
+/* Shared voice layer for every page: read-aloud with a mute button, a spoken welcome and live captions.
+   Needs common.js (window.SS, toast). Browsers block sound before the first tap, so blocked speech plays on that tap.
+   A blocked welcome uses up that tap: it only starts the voice, so the button under the finger is not pressed unheard. */
 (function () {
   const t = (en, mr) => window.SS.t(en, mr);
   const MUTE = 'ss-muted';
@@ -19,12 +20,12 @@
     if (b64) cache.set(text, b64);
     return b64;
   }
-  function play(text, b64) {
+  function play(text, b64, onStart) {
     return new Promise(done => {
       const audio = new Audio('data:audio/wav;base64,' + b64);
       current = { audio, done };
       audio.onended = audio.onerror = () => { current = null; done(); };
-      audio.play().catch(e => { current = null; if (e.name === 'NotAllowedError') pending = { text, b64 }; done(); });
+      audio.play().then(() => onStart && onStart()).catch(e => { current = null; if (e.name === 'NotAllowedError') pending = { text, b64, onStart }; done(); });
     });
   }
   function browserSpeak(text) {
@@ -46,12 +47,15 @@
     try {
       const b64 = o.b64 || await fetchAudio(text).catch(() => null);
       if (mine !== seq || muted) return;
-      if (b64) await play(text, b64); else await browserSpeak(text);
+      if (b64) await play(text, b64, o.onStart); else await browserSpeak(text);
     } finally { if (o.btn) o.btn.classList.remove('playing'); }
   }
-  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, e => {
+  /* `click` and `keydown`, not `pointerdown`: on phones a touch only unlocks sound once the tap completes. */
+  ['click', 'keydown'].forEach(ev => document.addEventListener(ev, e => {
     if (!pending || e.target.closest('.mutebtn')) return;
-    const p = pending; pending = null; say(p.text, { b64: p.b64 });
+    const p = pending; pending = null;
+    if (p.onStart && ev === 'click') { e.preventDefault(); e.stopPropagation(); }
+    say(p.text, { b64: p.b64, onStart: p.onStart });
   }, true));
 
   /* ---- mute button, bottom right on every page ---- */
@@ -66,21 +70,11 @@
   document.body.appendChild(btn); paint();
   document.addEventListener('langchange', paint);
 
-  /* ---- spoken welcome card (once per page per visit) ---- */
+  /* ---- spoken welcome: voice only, once per page per visit (counted when it has actually been heard) ---- */
   function welcome(o) {
-    try { if (sessionStorage.getItem('ss-welcome-' + o.id)) return; sessionStorage.setItem('ss-welcome-' + o.id, '1'); } catch (e) {}
-    const el = document.createElement('div');
-    el.className = 'welcome'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', o.title); el.lang = 'mr';
-    el.innerHTML = `<div class="wcard"><h2>${o.title}</h2><p>${o.text}</p><div class="wbtns"><button type="button" class="btn ghost sm" data-listen>🔊 ऐका</button>` +
-      o.actions.map((a, i) => `<button type="button" class="btn ${i ? 'ghost' : 'saffron'}" data-i="${i}">${a.label}</button>`).join('') + '</div></div>';
-    document.body.appendChild(el);
-    el.addEventListener('click', e => {
-      if (e.target.closest('[data-listen]')) return say(o.text);
-      const b = e.target.closest('[data-i]'); if (!b) return;
-      const a = o.actions[+b.dataset.i];
-      if (a.href) location.href = a.href; else el.remove();
-    });
-    say(o.text);
+    const key = 'ss-welcome-' + o.id;
+    try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+    say(o.text, { onStart: () => { try { sessionStorage.setItem(key, '1'); } catch (e) {} } });
   }
 
   /* ---- live captions: the browser's Marathi recognition shows words while the person speaks ---- */

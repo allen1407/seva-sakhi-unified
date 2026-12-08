@@ -1,15 +1,11 @@
-/* Mute button, welcome card and live captions. */
+/* Mute button, button numbers and live captions. */
 .mutebtn{position:fixed;right:16px;bottom:16px;z-index:70;width:54px;height:54px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;background:var(--ink);color:#fff;box-shadow:0 14px 30px -12px rgba(15,18,38,.6)}
 .mutebtn svg{width:24px;height:24px}
 .mutebtn[aria-pressed=true]{background:var(--bad)}
 body .nextcit{right:84px}
 @media(max-width:640px){body .nextcit{right:84px;left:16px}}
-.welcome{position:fixed;inset:0;z-index:65;display:grid;place-items:center;padding:20px;background:rgba(15,18,38,.45);backdrop-filter:blur(6px)}
-.wcard{width:min(520px,100%);padding:28px;border-radius:30px;background:#fff;box-shadow:0 30px 70px -20px rgba(15,18,38,.5);font-family:'Mukta',sans-serif}
-.wcard h2{font-size:26px;line-height:1.4;margin-bottom:10px}
-.wcard p{font-size:18px;line-height:1.75;color:var(--muted)}
-.wbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.wbtns .btn{padding:12px 20px}
+.bnum{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;margin-right:8px;border-radius:50%;background:var(--ink);color:#fff;font:800 15px/1 'Mukta',sans-serif}
+.btn.saffron .bnum,.modeseg [aria-selected=true] .bnum{background:#fff;color:var(--ink)}
 .livecap{margin:14px 0 0;padding:12px 16px;border-radius:18px;background:var(--saffron-soft);border:1px solid rgba(242,140,40,.3)}
 .livecap[hidden]{display:none}
 .livecap small{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--saffron-ink)}

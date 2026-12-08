@@ -46,7 +46,7 @@
   try { if (sessionStorage.getItem('ss-gconsent')) consent.classList.add('ok'); } catch (e) {}
   $('#agree').addEventListener('click', () => {
     consent.classList.add('ok'); try { sessionStorage.setItem('ss-gconsent', '1'); } catch (e) {}
-    say('धन्यवाद. आता बोलायला सुरू करा हे बटण दाबा, किंवा स्वतः भरा.');
+    say('धन्यवाद. बोलून तक्रार नोंदवण्यासाठी पहिले बटण दाबा. स्वतः भरण्यासाठी दुसरे बटण दाबा.');
   });
   function needConsent() {
     if (agreed()) return false;
@@ -64,7 +64,7 @@
     $('#talk').hidden = form; $('#manual').hidden = !form;
     $$('#modeSeg [data-mode]').forEach(x => x.setAttribute('aria-selected', x === b));
     if (form) say($('#manual .instr [data-say]').dataset.say);
-    else if (!$('#dStart').hidden) say($('#talk .instr [data-say]').dataset.say);
+    else if (!$('#dStart').hidden) $('#dBegin').click();  // the first button starts the questions straight away
     else ask(false);
   });
 
