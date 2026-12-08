@@ -1,0 +1,4 @@
+{
+  "regions": ["iad1"],
+  "functions": { "app/main.py": { "maxDuration": 60 } }
+}

@@ -4,3 +4,5 @@ __pycache__/
 logs/
 data/raw/
 data/grievances.db
+.vercel
+.env*
