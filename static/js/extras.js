@@ -133,7 +133,9 @@
   /* Question 1 is the Aadhaar card photo (kept on the device); the spoken questions follow. */
   const needConsent = () => {
     if ($('#consent').classList.contains('ok')) return false;
-    toast(t('Please read and agree first.', 'कृपया आधी वाचा आणि मान्य करा.')); go(1); return true;
+    $('#consent').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast(t('Please read and agree first.', 'कृपया आधी वाचा आणि मान्य करा.'));
+    speak('कृपया आधी वाचा आणि मला मान्य आहे हे बटण दाबा.'); return true;
   };
   const talkScan = SSReview.makeScanner($('#dScan'), () => startDialog());
   function askForCard() {
@@ -160,12 +162,12 @@
   }
   $('#dBegin').addEventListener('click', askForCard);
 
-  async function turn(text, blob) {
+  async function turn(text, blob, alt) {
     if (D.busy || !D.sess) return;
     setBusy(true); D.pending = text || '';
     try {
       const fd = new FormData(); fd.append('session_id', D.sess);
-      if (blob) fd.append('audio', blob, 'speech.webm'); else fd.append('text', text);
+      if (blob) { fd.append('audio', blob, 'speech.webm'); if (alt) fd.append('alt', alt); } else fd.append('text', text);
       const r = await call('/api/dialog/turn', { method: 'POST', body: fd });
       if (blob) SSVoice.live($('#dMic').closest('.micwrap')).set(r.heard || '');
       show(r, text);
@@ -191,7 +193,7 @@
     const c = r.awaiting === 'confirm';
     sayPrompt(c ? (r.confirm_prompt_mr || r.prompt_mr) : r.prompt_mr, null);
   });
-  makeMic($('#dMic'), { status: setStat, guard: () => !D.busy && !!D.sess, onAudio: b => turn(null, b), onText: x => turn(x) });
+  makeMic($('#dMic'), { status: setStat, guard: () => !D.busy && !!D.sess, onAudio: (b, alt) => turn(null, b, alt), onText: x => turn(x) });
 
   function resetDialog() {
     stopAudio(); D.sess = null; D.last = null; D.busy = false; D.needTyped = false; D.pending = ''; D.seq++;

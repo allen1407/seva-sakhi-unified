@@ -89,23 +89,25 @@
     box.innerHTML = '<small></small><p lang="mr"></p>';
     anchor.insertAdjacentElement('afterend', box);
     const label = box.querySelector('small'), text = box.querySelector('p');
-    let sr = null, on = false, base = '';
+    let sr = null, on = false, base = '', latest = '';
     const api = {
       start() {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        box.hidden = false; box.classList.add('on'); base = ''; text.textContent = ''; label.textContent = t('Live text', 'थेट मजकूर');
+        box.hidden = false; box.classList.add('on'); base = ''; latest = ''; text.textContent = ''; label.textContent = t('Live text', 'थेट मजकूर');
         if (!SR) { text.textContent = t('Your words will appear after you stop.', 'थांबल्यावर तुमचे शब्द दिसतील.'); return; }
         on = true;
         const begin = () => {
           sr = new SR(); sr.lang = 'mr-IN'; sr.continuous = true; sr.interimResults = true;
           let heard = '';
-          sr.onresult = e => { heard = [...e.results].map(r => r[0].transcript).join(' '); text.textContent = (base + ' ' + heard).trim(); };
+          sr.onresult = e => { heard = [...e.results].map(r => r[0].transcript).join(' '); latest = (base + ' ' + heard).trim(); text.textContent = latest; };
           sr.onerror = e => { if (e.error === 'not-allowed' || e.error === 'audio-capture' || e.error === 'network') on = false; };
           sr.onend = () => { base = (base + ' ' + heard).trim(); if (on) { try { begin(); } catch (e) {} } };
           sr.start();
         };
         try { begin(); } catch (e) { on = false; }
       },
+      /* What the browser heard, for use as a backup transcript (empty when it cannot recognise speech). */
+      heard() { return latest; },
       stop() { on = false; box.classList.remove('on'); if (sr) { try { sr.stop(); } catch (e) {} } },
       set(value) { api.stop(); if (value) { box.hidden = false; label.textContent = t('What we heard', 'आम्ही ऐकले'); text.textContent = value; } },
       clear() { api.stop(); box.hidden = true; text.textContent = ''; }

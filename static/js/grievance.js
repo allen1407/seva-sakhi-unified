@@ -116,7 +116,8 @@
         clearInterval(timer); cap.stop(); stream.getTracks().forEach(x => x.stop()); orb.classList.remove('rec');
         const type = rec.mimeType; rec = null; stat.textContent = t('Understanding…', 'समजून घेत आहे…');
         orb.classList.add('busy'); orb.disabled = true;
-        try { await onWav(await toWav(new Blob(chunks, { type })), cap); }
+        const alt = cap.heard();
+        try { await onWav(await toWav(new Blob(chunks, { type })), cap, alt); }
         catch (e) { const code = e.message in ERR ? e.message : 'other'; showError(errId, code); say(ERR[code][1]); }
         orb.classList.remove('busy'); orb.disabled = false; idle();
       };
@@ -131,17 +132,17 @@
     document.addEventListener('langchange', () => { if (!rec) idle(); });
     return cap;
   }
-  function understand(field, { wav, text }) {
+  function understand(field, { wav, text, alt }) {
     const fd = new FormData(); fd.append('field', field);
-    if (wav) fd.append('audio', wav, 'answer.wav'); else fd.append('text', text);
+    if (wav) { fd.append('audio', wav, 'answer.wav'); if (alt) fd.append('alt', alt); } else fd.append('text', text);
     return api('/api/grievance/answer', { method: 'POST', body: fd });
   }
   const noSpeechHere = () => window.toast(t('Speech is not available here. Please type.', 'येथे आवाज उपलब्ध नाही. कृपया टाईप करा.'));
 
   /* ---------- spoken conversation ---------- */
   const field = () => (talk.confirming ? 'confirm' : QUESTIONS[talk.i].f);
-  const talkCap = makeMic($('#dMic'), $('#dStat'), '#dErr', async (wav, cap) => {
-    const r = await understand(field(), { wav });
+  const talkCap = makeMic($('#dMic'), $('#dStat'), '#dErr', async (wav, cap, alt) => {
+    const r = await understand(field(), { wav, alt });
     cap.set(r.heard);
     if (r.mock) return noSpeechHere();
     handle(r, wav);
@@ -216,8 +217,8 @@
 
   /* ---------- fill it myself ---------- */
   let manualAudio = null;
-  makeMic($('#mMic'), $('#mStat'), '#mErr', async (wav, cap) => {
-    const r = await understand('problem', { wav });
+  makeMic($('#mMic'), $('#mStat'), '#mErr', async (wav, cap, alt) => {
+    const r = await understand('problem', { wav, alt });
     cap.set(r.heard);
     if (r.mock) return noSpeechHere();
     $('#gText').value = ($('#gText').value.trim() + ' ' + r.heard).trim(); manualAudio = wav;

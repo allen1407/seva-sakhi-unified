@@ -5,7 +5,7 @@ import logging
 import re
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, File, Form, Header, UploadFile
+from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
 from fastapi.responses import Response
 from sqlalchemy import select
 
@@ -72,25 +72,34 @@ ANSWER_FIELDS = ("name", "phone", "village", "problem", "confirm")
 
 
 @router.post("/answer")
-def answer(field: str = Form(...), text: str = Form(""), audio: UploadFile | None = File(None)):
+def answer(field: str = Form(...), text: str = Form(""), audio: UploadFile | None = File(None), alt: str = Form("")):
     """One turn of the spoken conversation. Short answers ("हो") are fine here, unlike a full recording."""
     if field not in ANSWER_FIELDS:
         raise fail("unknown_field")
     heard, mock = " ".join(text.split()), False
+    alt = " ".join(alt.split())
     if not heard and audio is not None:
-        pcm = _load(audio)
-        if pcm.duration > MAX_SECONDS + 5:
-            raise fail("audio_too_long")
-        if audio_utils.peak_level(pcm) < SILENCE_PEAK:
-            raise fail("no_speech")
-        if field == "problem":
-            heard = stt.transcribe(pcm)
-        elif speech.active() != "mock":
-            try:
-                heard = speech.speech_to_text(pcm.to_wav(), "answer.wav", "audio/wav")[0]
-            except speech.SpeechError:
-                raise fail("speech_failed", 502)
-        mock = speech.active() == "mock"
+        try:
+            pcm = _load(audio)
+            if pcm.duration > MAX_SECONDS + 5:
+                raise fail("audio_too_long")
+            if audio_utils.peak_level(pcm) < SILENCE_PEAK:
+                raise fail("no_speech")
+            if field == "problem":
+                heard = stt.transcribe(pcm)
+            elif speech.active() != "mock":
+                try:
+                    heard = speech.speech_to_text(pcm.to_wav(), "answer.wav", "audio/wav")[0]
+                except speech.SpeechError:
+                    raise fail("speech_failed", 502)
+            mock = speech.active() == "mock"
+        except HTTPException:
+            if not alt:
+                raise
+            mock = False
+        # the browser's own text is the backup when the recording gave nothing usable
+        if alt and not (heard and answers.parse(field, heard)["ok"]) and answers.parse(field, alt)["ok"]:
+            heard, mock = alt, False
     return {"heard": heard, "mock": mock, **answers.parse(field, heard)}
 
 

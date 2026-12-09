@@ -58,3 +58,37 @@ def test_ask_income_limit_question():
 def test_ask_ekyc_and_bank_name():
     assert c.post("/api/ask", data={"text": "ई-केवायसी करावी लागते का?"}).json()["chunk_id"] == "SAMPLE-EKYC"
     assert c.post("/api/ask", data={"text": "बँकेतील नाव आधारशी जुळत नसेल तर?"}).json()["chunk_id"] == "SAMPLE-BANK"
+
+
+def _start_dialog():
+    return c.post("/api/dialog/start", json={"scheme": "ladki_bahin"}).json()["session_id"]
+
+
+def test_browser_text_is_the_backup_when_the_server_hears_nothing():
+    sid = _start_dialog()
+    r = c.post("/api/dialog/turn", data={"session_id": sid, "alt": "आर्य म्हात्रे"},
+               files={"audio": ("a.webm", b"x", "audio/webm")}).json()
+    assert r["understood"] is True and r["parsed"]["value"] == "आर्य म्हात्रे"
+
+
+def test_a_stray_skip_word_does_not_beat_the_browser_text(monkeypatch):
+    from app import speech
+    monkeypatch.setattr(speech, "speech_to_text", lambda *a: ("पुढे", "test"))
+    sid = _start_dialog()
+    r = c.post("/api/dialog/turn", data={"session_id": sid, "alt": "आर्य म्हात्रे"},
+               files={"audio": ("a.webm", b"x", "audio/webm")}).json()
+    assert r["understood"] is True and r["parsed"]["value"] == "आर्य म्हात्रे"
+    # a real skip that the browser also heard is still a skip
+    sid = _start_dialog()
+    r = c.post("/api/dialog/turn", data={"session_id": sid, "alt": "वगळा"},
+               files={"audio": ("a.webm", b"x", "audio/webm")}).json()
+    assert r["understood"] is False and r["progress"]["i"] == 1
+
+
+def test_a_good_server_transcript_is_kept(monkeypatch):
+    from app import speech
+    monkeypatch.setattr(speech, "speech_to_text", lambda *a: ("सुनीता पाटील", "test"))
+    sid = _start_dialog()
+    r = c.post("/api/dialog/turn", data={"session_id": sid, "alt": "सुनिता पाटिल"},
+               files={"audio": ("a.webm", b"x", "audio/webm")}).json()
+    assert r["parsed"]["value"] == "सुनीता पाटील"

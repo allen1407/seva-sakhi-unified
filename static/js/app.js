@@ -83,12 +83,12 @@
   const convo = $('#convo');
   function bubble(cls, html) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.innerHTML = html; convo.prepend(d); return d; }
 
-  async function ask(text, blob) {
+  async function ask(text, blob, alt) {
     if (state.busy) return; state.busy = true; setStatus(t('Finding your answer…', 'तुमचे उत्तर शोधत आहे…'));
     const me = text ? bubble('me', esc(text)) : null;
     const wait = bubble('bot thinking', esc(t('Thinking…', 'विचार करत आहे…')));
     try {
-      const fd = new FormData(); if (blob) fd.append('audio', blob, 'speech.webm'); else fd.append('text', text);
+      const fd = new FormData(); if (blob) { fd.append('audio', blob, 'speech.webm'); if (alt) fd.append('alt', alt); } else fd.append('text', text);
       addScheme(fd);
       const r = await api('/api/ask', { method: 'POST', body: fd });
       wait.remove();
@@ -159,7 +159,7 @@
       stopAudio();
       chunks = []; rec = new MediaRecorder(stream);
       rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-      rec.onstop = () => { const b = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); cleanup(); o.onAudio(b); };
+      rec.onstop = () => { const b = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); cleanup(); setTimeout(() => o.onAudio(b, cap.heard()), 350); };
       rec.start(); orb.classList.add('rec'); o.status(t('Listening… press again when done', 'ऐकत आहे… बोलून झाल्यावर पुन्हा दाबा'));
       meter(stream); cap.start(); timer = setTimeout(stop, 25000);
     });
@@ -171,7 +171,7 @@
       if (!consent.classList.contains('ok')) { consent.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast(t('Please read and agree first.', 'कृपया आधी वाचा आणि मान्य करा.')); return false; }
       return !state.busy;
     },
-    onAudio: b => ask(null, b), onText: txt => ask(txt)
+    onAudio: (b, alt) => ask(null, b, alt), onText: txt => ask(txt)
   });
 
   /* ---------- step 2: documents ---------- */

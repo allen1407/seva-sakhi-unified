@@ -7,10 +7,10 @@
 <script>try{var l=localStorage.getItem('ss-lang');if(l)document.documentElement.lang=l}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/site.css?v=6">
-<link rel="stylesheet" href="/static/css/voice.css?v=6">
-<link rel="stylesheet" href="/static/css/app.css?v=6">
-<link rel="stylesheet" href="/static/css/review.css?v=6">
+<link rel="stylesheet" href="/static/css/site.css?v=10">
+<link rel="stylesheet" href="/static/css/voice.css?v=10">
+<link rel="stylesheet" href="/static/css/app.css?v=10">
+<link rel="stylesheet" href="/static/css/review.css?v=10">
 </head>
 <body>
 
@@ -63,13 +63,13 @@
 
       <section class="stage">
 
-        <!-- STEP 1 -->
-        <div class="panel on" id="p1">
           <div class="consent" id="consent"><span class="cico"><svg class="i"><use href="#i-lock"/></svg></span>
             <div><b><span class="en">Before you start</span><span class="mr">सुरू करण्यापूर्वी</span></b>
               <p><span class="en">Your voice is not saved. Your question is used only to answer you. The Aadhaar card photo stays on this device and is not sent anywhere. Names and numbers are removed before we keep any note for improving the service.</span><span class="mr">तुमचा आवाज साठवला जात नाही. तुमचा प्रश्न फक्त उत्तर देण्यासाठी वापरला जातो. आधार कार्डचा फोटो याच उपकरणावर राहतो, कुठेही पाठवला जात नाही. सेवा सुधारण्यासाठी नोंद ठेवण्यापूर्वी नावे व आकडे काढून टाकले जातात.</span></p></div>
             <button class="say" data-say="तुमचा आवाज साठवला जात नाही. तुमचा प्रश्न फक्त उत्तर देण्यासाठी वापरला जातो. आधार कार्डचा फोटो याच उपकरणावर राहतो, कुठेही पाठवला जात नाही. सेवा सुधारण्यासाठी नोंद ठेवण्यापूर्वी नावे व आकडे काढून टाकले जातात." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button>
             <button class="btn sm" id="agree"><span class="en">I agree</span><span class="mr">मला मान्य आहे</span><span class="ic"><svg class="i"><use href="#i-check"/></svg></span></button></div>
+        <!-- STEP 1 -->
+        <div class="panel on" id="p1">
           <div class="card"><div class="core">
             <div class="instr"><span class="en">Press the big microphone and ask your question in Marathi. Press it again when you finish. Or tap an example.</span><span class="mr">मोठे माइक बटण दाबा आणि मराठीत प्रश्न विचारा. बोलून झाल्यावर पुन्हा दाबा. किंवा एखादे उदाहरण निवडा.</span>
               <button class="say" data-say="मोठे माइक बटण दाबा आणि मराठीत प्रश्न विचारा. बोलून झाल्यावर पुन्हा दाबा. किंवा एखादे उदाहरण निवडा." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
@@ -186,11 +186,11 @@
 <div class="optoast" id="opToast" role="alert" hidden><span id="opToastTxt"></span><button class="btn sm ghost" id="opStay"><span class="en">Stay</span><span class="mr">थांबा</span></button></div>
 <div id="printCard" aria-hidden="true"></div>
 
-<script src="/static/js/common.js?v=6"></script>
-<script src="/static/js/voice.js?v=6"></script>
-<script src="/static/js/app.js?v=6"></script>
-<script src="/static/js/review.js?v=6"></script>
-<script src="/static/js/extras.js?v=6"></script>
+<script src="/static/js/common.js?v=10"></script>
+<script src="/static/js/voice.js?v=10"></script>
+<script src="/static/js/app.js?v=10"></script>
+<script src="/static/js/review.js?v=10"></script>
+<script src="/static/js/extras.js?v=10"></script>
 <script>
 SSVoice.welcome({ id: 'app', text: 'नमस्कार, योजना मदतीमध्ये आपले स्वागत आहे. आधी मला मान्य आहे हे बटण दाबा. प्रश्न विचारण्यासाठी पहिले बटण दाबा. कागदपत्रांसाठी दुसरे बटण, अर्ज तपासण्यासाठी तिसरे बटण, संपूर्ण अर्ज पाहण्यासाठी चौथे बटण, आणि तक्रार नोंदवण्यासाठी पाचवे बटण दाबा.' });
 </script>

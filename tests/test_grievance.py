@@ -105,3 +105,10 @@ def test_scheme_grievance_is_limited_to_that_scheme(monkeypatch):
     assert c.post("/api/grievance/register", data=data).json()["category"]["en"] == "Government schemes"
     monkeypatch.setattr(analysis, "analyse", says("roads"))  # the general grievance page still takes anything
     assert c.post("/api/grievance/register", data={**data, "scheme": ""}).status_code == 200
+
+
+def test_browser_text_backs_up_a_bad_recording():
+    r = c.post("/api/grievance/answer", data={"field": "name", "alt": "आर्य म्हात्रे"}, files={"audio": ("a.wav", b"not audio", "audio/wav")})
+    assert r.status_code == 200 and r.json()["value"] == "आर्य म्हात्रे"
+    r = c.post("/api/grievance/answer", data={"field": "name"}, files={"audio": ("a.wav", b"not audio", "audio/wav")})
+    assert r.status_code == 400

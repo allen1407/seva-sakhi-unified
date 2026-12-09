@@ -103,7 +103,7 @@ def answer_question(q: str, scheme: str = DEFAULT_SCHEME) -> dict:
 
 @app.post("/api/ask")
 async def ask(text: str | None = Form(None), audio: UploadFile | None = File(None),
-              scheme: str = Form(DEFAULT_SCHEME)):
+              scheme: str = Form(DEFAULT_SCHEME), alt: str | None = Form(None)):
     _scheme_or_404(scheme)
     transcript = (text or "").strip()
     used_audio = False
@@ -115,9 +115,12 @@ async def ask(text: str | None = Form(None), audio: UploadFile | None = File(Non
             transcript, provider = speech.speech_to_text(data, audio.filename or "audio.webm",
                                                          audio.content_type or "audio/webm")
         except speech.SpeechError as e:
-            raise HTTPException(502, str(e))
+            if not (alt or "").strip():
+                raise HTTPException(502, str(e))
+            transcript = ""
         finally:
             del data
+        transcript = transcript or (alt or "").strip()  # the browser's own text, when the server heard nothing
         transcript, _changes = postprocess.correct_transcript(transcript)  # glossary fix-ups; nothing is logged
     if not transcript:
         msg = ("(MOCK) कृपया प्रश्न टाईप करा." if config.mock_mode() and used_audio

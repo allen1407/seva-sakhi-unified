@@ -3,7 +3,7 @@ import base64
 
 from fastapi import APIRouter, Body, File, Form, HTTPException, UploadFile
 
-from . import config, dialog, reqlog, speech
+from . import config, dialog, nlu_mr, reqlog, speech
 
 router = APIRouter(prefix="/api/dialog")
 
@@ -51,8 +51,24 @@ def start(payload: dict = Body(default={})):
     return out
 
 
+def choose_transcript(d, heard: str, alt: str) -> str:
+    """The server's transcript, unless it makes no sense for this question while the browser's backup does
+    (a poor recording can come back as a stray word such as "skip")."""
+    alt = (alt or "").strip()
+    if not alt or d.done or d.stopped:
+        return heard
+    if not heard:
+        return alt
+    if d.stage == "confirm":
+        sensible = lambda x: nlu_mr.parse_yesno(x) is not None
+    else:
+        sensible = lambda x: d._parse(d.field, x) is not None and not nlu_mr.parse_command(x)
+    return heard if sensible(heard) or not sensible(alt) else alt
+
+
 @router.post("/turn")
-async def turn(session_id: str = Form(...), text: str | None = Form(None), audio: UploadFile | None = File(None)):
+async def turn(session_id: str = Form(...), text: str | None = Form(None), audio: UploadFile | None = File(None),
+               alt: str | None = Form(None)):
     d = dialog.get_session(session_id)
     if d is None:
         raise _404()
@@ -66,7 +82,7 @@ async def turn(session_id: str = Form(...), text: str | None = Form(None), audio
             transcript = ""
         finally:
             del data
-        transcript = (transcript or "").strip()
+        transcript = choose_transcript(d, (transcript or "").strip(), alt or "")
         if not transcript:
             return _finish(d.not_heard(), "/api/dialog/turn")
     elif not transcript:

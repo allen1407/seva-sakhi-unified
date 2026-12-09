@@ -56,8 +56,11 @@ def session():
 def create(fields: dict, created_at: datetime) -> Grievance:
     for _ in range(6):
         with session() as s:
-            count = s.scalar(select(func.count()).select_from(Grievance)) or 0
-            g = Grievance(grievance_id=f"GRV-{created_at:%Y}-{count + 1 + secrets.randbelow(3):05d}", created_at=created_at, **fields)
+            # Always above the highest number used this year, so a new number can never already be taken.
+            prefix = f"GRV-{created_at:%Y}-"
+            top = s.scalar(select(func.max(Grievance.grievance_id)).where(Grievance.grievance_id.like(prefix + "%")))
+            last = int(top.rsplit("-", 1)[1]) if top else 0
+            g = Grievance(grievance_id=f"{prefix}{last + 1 + secrets.randbelow(3):05d}", created_at=created_at, **fields)
             s.add(g)
             try:
                 s.commit()
