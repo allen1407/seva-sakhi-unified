@@ -6,11 +6,12 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .grievance import api as grievance_api
-from . import bhashini, config, dialog_api, postprocess, readback as rb, reqlog, retrieval, sarvam, schemes, shield, speech
+from . import bhashini, config, dialog_api, postprocess, readback as rb, reqlog, retrieval, sarvam, schemes, shield, speech, vachak_api
 
 app = FastAPI(title="Seva Sakhi")
 app.include_router(dialog_api.router)
 app.include_router(grievance_api.router)
+app.include_router(vachak_api.router)
 STATIC = Path(__file__).resolve().parent.parent / "static"
 
 CONF_MIN_COVERAGE = 0.6  # share of query words found in top chunk to call the match strong (tune with real data)
@@ -42,6 +43,11 @@ def app_page():
 @app.get("/grievance")
 def grievance_page():
     return _page("grievance.html")
+
+
+@app.get("/vachak")
+def vachak_page():
+    return _page("vachak.html")
 
 
 @app.get("/officer")

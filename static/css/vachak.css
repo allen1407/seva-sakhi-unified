@@ -1,0 +1,24 @@
+/* Kagad Vachak page. Reuses the consent card, tabs and camera view from app.css and review.css. */
+#vText{width:100%;margin-top:6px;padding:14px 16px;border:1px solid var(--line);border-radius:18px;font:inherit;font-size:17px;line-height:1.7;resize:vertical;background:#fff;color:var(--ink)}
+.vdoc{aspect-ratio:3/4;max-width:420px}
+.vdoc video{object-fit:cover}
+#pBtns .btn[hidden]{display:none}
+.vbusy{display:flex;gap:12px;align-items:center;justify-content:center;padding:26px;font-weight:700;color:var(--muted)}
+.vbusy[hidden],#result[hidden]{display:none}
+.vwarn{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;margin-bottom:12px;border-radius:22px;background:var(--bad-soft);color:var(--bad)}
+.vwarn.medium{background:var(--warn-soft);color:var(--warn)}
+.vwarn.info{background:rgba(15,18,38,.05);color:var(--ink)}
+.vwarn>div{flex:1}.vwarn b{font-size:17px}.vwarn p{margin-top:2px;color:var(--ink);font-size:15px}
+.vcards{display:grid;gap:14px;margin:6px 0 18px}
+.vcard{padding:18px 20px;border-radius:24px;background:#fff;border:1px solid var(--line)}
+.vcard h3{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.vcard h3 .say{margin-left:auto}
+.vcard .big{font-size:20px;line-height:1.65}
+.vcard ol{padding-left:22px;display:grid;gap:6px;font-size:19px;line-height:1.6}
+.vcard .big.dim{color:var(--muted)}
+.vnext{margin-top:22px}
+.vnext h3{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.vread{margin-top:22px;padding:14px 18px;border-radius:20px;background:rgba(15,18,38,.04)}
+.vread summary{cursor:pointer;font-weight:700}
+.vread p{margin-top:10px;white-space:pre-wrap;font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.vnote{margin-top:14px;font-size:13.5px;color:var(--muted)}

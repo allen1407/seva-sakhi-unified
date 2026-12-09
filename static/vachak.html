@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kagad Vachak | सेवा सखी</title>
+<script>try{var l=localStorage.getItem('ss-lang');if(l)document.documentElement.lang=l}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/site.css?v=11">
+<link rel="stylesheet" href="/static/css/voice.css?v=11">
+<link rel="stylesheet" href="/static/css/app.css?v=11">
+<link rel="stylesheet" href="/static/css/review.css?v=11">
+<link rel="stylesheet" href="/static/css/grievance.css?v=11">
+<link rel="stylesheet" href="/static/css/vachak.css?v=11">
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="/"><span class="mark"><svg class="i"><use href="#i-knot"/></svg></span>
+    <span><span class="en">Seva Sakhi</span><span class="mr marathi-serif">सेवा सखी</span><small class="en">Kagad Vachak</small><small class="mr">कागद वाचक</small></span></a>
+  <div class="links">
+    <a href="/"><span class="en">Home</span><span class="mr">मुख्यपृष्ठ</span></a>
+    <a href="/app"><span class="en">Scheme help</span><span class="mr">योजना मदत</span></a>
+    <a href="/vachak" aria-current="page"><span class="en">Kagad Vachak</span><span class="mr">कागद वाचक</span></a>
+    <a href="/grievance"><span class="en">Grievance</span><span class="mr">तक्रार नोंदवा</span></a>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="mr" aria-pressed="false">मराठी</button></div>
+  <button class="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
+</nav>
+<div class="menu">
+  <a href="/"><span class="en">Home</span><span class="mr">मुख्यपृष्ठ</span></a>
+  <a href="/app"><span class="en">Scheme help</span><span class="mr">योजना मदत</span></a>
+  <a href="/vachak"><span class="en">Kagad Vachak</span><span class="mr">कागद वाचक</span></a>
+  <a href="/grievance"><span class="en">Grievance</span><span class="mr">तक्रार नोंदवा</span></a>
+</div>
+
+<main class="app-main">
+  <div class="lattice" style="width:760px;height:760px;right:-240px;top:-200px"></div>
+  <div class="glow" style="width:640px;height:640px;left:-240px;top:-60px"></div>
+  <div class="wrap" style="max-width:860px">
+    <header class="app-head">
+      <span class="eyebrow"><span class="en">Kagad Vachak</span><span class="mr">कागद वाचक</span></span>
+      <h1 class="h2" style="margin:16px 0 10px"><span class="en">A letter or SMS you cannot follow?</span><span class="mr">समजत नाही असे पत्र किंवा संदेश?</span></h1>
+      <p class="lede"><span class="en">Show it to us. We explain in spoken Marathi what it means, what to do and by when, and warn you about scams.</span><span class="mr">आम्हाला दाखवा. त्याचा अर्थ, काय करायचे आणि कधीपर्यंत हे आम्ही मराठीत बोलून सांगतो, आणि फसवणुकीपासून सावध करतो.</span></p>
+    </header>
+
+    <div class="consent" id="consent"><span class="cico"><svg class="i"><use href="#i-lock"/></svg></span>
+      <div><b><span class="en">Before you start</span><span class="mr">सुरू करण्यापूर्वी</span></b>
+        <p><span class="en">The photo or text is sent to an AI service only to be read and explained. We do not save it. Do not show OTPs, PINs or a full Aadhaar number.</span><span class="mr">फोटो किंवा मजकूर फक्त वाचून समजावण्यासाठी एका एआय सेवेकडे पाठवला जातो. आम्ही तो साठवत नाही. ओटीपी, पिन किंवा पूर्ण आधार क्रमांक दाखवू नका.</span></p></div>
+      <button class="say" type="button" data-say="फोटो किंवा मजकूर फक्त वाचून समजावण्यासाठी एका एआय सेवेकडे पाठवला जातो. आम्ही तो साठवत नाही. ओटीपी, पिन किंवा पूर्ण आधार क्रमांक दाखवू नका." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button>
+      <button class="btn sm" id="agree" type="button"><span class="en">I agree</span><span class="mr">मला मान्य आहे</span><span class="ic"><svg class="i"><use href="#i-check"/></svg></span></button></div>
+
+    <div id="entry">
+      <div class="seg modeseg" id="modeSeg" role="tablist" aria-label="How to show the message">
+        <button role="tab" type="button" aria-selected="true" data-mode="photo"><span class="bnum">१</span><span class="en">Take a photo</span><span class="mr">फोटो काढा</span></button>
+        <button role="tab" type="button" aria-selected="false" data-mode="paste"><span class="bnum">२</span><span class="en">Paste an SMS</span><span class="mr">संदेश पेस्ट करा</span></button>
+      </div>
+
+      <div id="photo" role="tabpanel">
+        <div class="card"><div class="core">
+          <div class="instr"><span class="en">Hold the letter or the phone with the message in front of the camera, so the writing is clear. Then press Take photo.</span><span class="mr">पत्र किंवा संदेश असलेला फोन कॅमेऱ्यासमोर धरा, अक्षरे स्पष्ट दिसू द्या. मग फोटो काढा हे बटण दाबा.</span>
+            <button class="say" type="button" data-say="पत्र किंवा संदेश असलेला फोन कॅमेऱ्यासमोर धरा, अक्षरे स्पष्ट दिसू द्या. मग फोटो काढा हे बटण दाबा." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+          <div class="scan-view vdoc" id="vView"><video playsinline muted autoplay></video><img alt="Photo of the message" hidden></div>
+          <p class="scan-note"><span class="en">Make sure all the text is inside the picture and nothing is blurred.</span><span class="mr">सर्व मजकूर चित्रात आहे आणि काही धूसर नाही याची खात्री करा.</span></p>
+          <p class="gerr" id="pErr" role="alert" hidden></p>
+          <div class="rowbtn scan-btns" id="pBtns">
+            <button class="btn saffron" type="button" data-p="open"><span class="en">Open camera</span><span class="mr">कॅमेरा सुरू करा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button>
+            <button class="btn saffron" type="button" data-p="shoot"><span class="en">Take photo</span><span class="mr">फोटो काढा</span><span class="ic"><svg class="i"><use href="#i-check"/></svg></span></button>
+            <button class="btn saffron" type="button" data-p="read"><span class="en">Read it for me</span><span class="mr">मला वाचून सांगा</span><span class="ic"><svg class="i"><use href="#i-speaker"/></svg></span></button>
+            <button class="btn ghost" type="button" data-p="retake"><span class="en">Take again</span><span class="mr">पुन्हा काढा</span><span class="ic"><svg class="i"><use href="#i-doc"/></svg></span></button>
+            <button class="btn ghost sm" type="button" data-p="file"><span class="en">Choose a photo</span><span class="mr">फोटो निवडा</span><span class="ic"><svg class="i"><use href="#i-doc"/></svg></span></button>
+          </div>
+          <input type="file" id="pFile" accept="image/*" capture="environment" hidden>
+        </div></div>
+      </div>
+
+      <div id="paste" role="tabpanel" hidden>
+        <div class="card"><div class="core">
+          <div class="instr"><span class="en">Paste the SMS or type the message here, then press Explain.</span><span class="mr">संदेश येथे पेस्ट करा किंवा टाईप करा, मग समजावून सांगा हे बटण दाबा.</span>
+            <button class="say" type="button" data-say="संदेश येथे पेस्ट करा किंवा टाईप करा, मग समजावून सांगा हे बटण दाबा." aria-label="Listen"><svg class="i"><use href="#i-speaker"/></svg></button></div>
+          <textarea id="vText" rows="7" maxlength="3000" aria-label="Message text"></textarea>
+          <p class="gerr" id="tErr" role="alert" hidden></p>
+          <div class="rowbtn"><button class="btn saffron" type="button" id="explain"><span class="en">Explain it</span><span class="mr">समजावून सांगा</span><span class="ic"><svg class="i"><use href="#i-speaker"/></svg></span></button></div>
+        </div></div>
+      </div>
+    </div>
+
+    <div id="busy" class="vbusy" hidden><span class="dotlive"></span><span class="en">Reading your message…</span><span class="mr">तुमचा संदेश वाचत आहोत…</span></div>
+
+    <div id="result" hidden></div>
+  </div>
+</main>
+
+<script src="/static/js/common.js?v=11"></script>
+<script src="/static/js/voice.js?v=11"></script>
+<script src="/static/js/vachak.js?v=11"></script>
+<script>
+SSVoice.welcome({ id: 'vachak', text: 'नमस्कार, कागद वाचकमध्ये आपले स्वागत आहे. आधी मला मान्य आहे हे बटण दाबा. पत्राचा फोटो काढण्यासाठी पहिले बटण दाबा. संदेश पेस्ट करण्यासाठी दुसरे बटण दाबा.' });
+</script>
+</body>
+</html>

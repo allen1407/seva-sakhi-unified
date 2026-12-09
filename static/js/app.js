@@ -277,7 +277,10 @@
       let saved = null; try { saved = sessionStorage.getItem(SCHEME_KEY); } catch (e) {}
       state.scheme = list.some(x => x.id === saved) ? saved : (list.find(x => x.id === 'ladki_bahin') || list[0]).id;
       const gl = document.getElementById('grievanceLink'); if (gl) gl.href = '/grievance?scheme=' + encodeURIComponent(state.scheme);
+      const q = new URLSearchParams(location.search), want = q.get('scheme');
+      if (want && list.some(x => x.id === want)) { state.scheme = want; try { sessionStorage.setItem(SCHEME_KEY, want); } catch (e) {} gl && (gl.href = '/grievance?scheme=' + encodeURIComponent(want)); }
       renderSchemes(); renderExamples();
+      const st = +q.get('step'); if (st >= 1 && st <= 3) setTimeout(() => go(st), 0);  // opened from Kagad Vachak
     } catch (e) { state.schemes = []; $('#schemeBar').hidden = true; }
     document.dispatchEvent(new CustomEvent('schemesready'));
   }

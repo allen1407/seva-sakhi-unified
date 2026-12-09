@@ -8,8 +8,8 @@
 <script>try{var l=localStorage.getItem('ss-lang');if(l)document.documentElement.lang=l}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/site.css?v=10">
-<link rel="stylesheet" href="/static/css/voice.css?v=10">
+<link rel="stylesheet" href="/static/css/site.css?v=11">
+<link rel="stylesheet" href="/static/css/voice.css?v=11">
 <style>
 .hero{position:relative;min-height:100dvh;display:flex;align-items:center;padding:130px 0 80px;overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;position:relative;z-index:1}
@@ -86,6 +86,7 @@ footer{padding:36px 0 56px;text-align:center;color:var(--faint);font-size:13px}
     <a href="#story"><span class="en">Why</span><span class="mr">कशासाठी</span></a>
     <a href="#how"><span class="en">How it works</span><span class="mr">कसे चालते</span></a>
     <a href="#trust"><span class="en">Roadmap</span><span class="mr">पुढची वाटचाल</span></a>
+    <a href="/vachak"><span class="en">Kagad Vachak</span><span class="mr">कागद वाचक</span></a>
     <a href="/grievance"><span class="en">Grievance</span><span class="mr">तक्रार</span></a>
   </div>
   <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="mr" aria-pressed="false">मराठी</button></div>
@@ -97,6 +98,7 @@ footer{padding:36px 0 56px;text-align:center;color:var(--faint);font-size:13px}
   <a href="#story"><span class="en">Why</span><span class="mr">कशासाठी</span></a>
   <a href="#how"><span class="en">How it works</span><span class="mr">कसे चालते</span></a>
   <a href="#trust"><span class="en">Roadmap</span><span class="mr">पुढची वाटचाल</span></a>
+    <a href="/vachak"><span class="en">Kagad Vachak</span><span class="mr">कागद वाचक</span></a>
     <a href="/grievance"><span class="en">Grievance</span><span class="mr">तक्रार</span></a>
   <a href="/app"><span class="en">Try the demo</span><span class="mr">डेमो वापरा</span></a>
 </div>
@@ -119,6 +121,7 @@ footer{padding:36px 0 56px;text-align:center;color:var(--faint);font-size:13px}
       <div class="cta reveal" style="--d:3">
         <a class="btn saffron" href="/app"><span class="bnum">१</span><span class="en">Try the demo</span><span class="mr">डेमो वापरून पाहा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></a>
         <a class="btn ghost" href="/grievance"><span class="bnum">२</span><span class="en">Register a grievance</span><span class="mr">तक्रार नोंदवा</span><span class="ic"><svg class="i"><use href="#i-mic"/></svg></span></a>
+        <a class="btn ghost" href="/vachak"><span class="bnum">३</span><span class="en">Explain a letter or SMS</span><span class="mr">पत्र किंवा संदेश समजून घ्या</span><span class="ic"><svg class="i"><use href="#i-doc"/></svg></span></a>
         <a class="btn ghost" href="#how"><span class="en">See how it works</span><span class="mr">कसे चालते ते पाहा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></a>
       </div>
       <div class="proof reveal" style="--d:4">
@@ -264,10 +267,10 @@ footer{padding:36px 0 56px;text-align:center;color:var(--faint);font-size:13px}
   <span class="mr">सेवा फर्स्ट इनोव्हेशन चॅलेंज २०२६ साठीचा प्रकल्प.</span>
 </div></footer>
 
-<script src="/static/js/common.js?v=10"></script>
-<script src="/static/js/voice.js?v=10"></script>
+<script src="/static/js/common.js?v=11"></script>
+<script src="/static/js/voice.js?v=11"></script>
 <script>
-SSVoice.welcome({ id: 'home', text: 'नमस्कार, सेवा सखीमध्ये आपले स्वागत आहे. सरकारी योजनेची माहिती हवी असल्यास पहिले बटण दाबा. तक्रार नोंदवायची असल्यास दुसरे बटण दाबा.' });
+SSVoice.welcome({ id: 'home', text: 'नमस्कार, सेवा सखीमध्ये आपले स्वागत आहे. सरकारी योजनेची माहिती हवी असल्यास पहिले बटण दाबा. तक्रार नोंदवायची असल्यास दुसरे बटण दाबा. पत्र किंवा संदेश समजून घ्यायचा असल्यास तिसरे बटण दाबा.' });
 </script>
 </body>
 </html>
