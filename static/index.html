@@ -8,8 +8,8 @@
 <script>try{var l=localStorage.getItem('ss-lang');if(l)document.documentElement.lang=l}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/site.css?v=14">
-<link rel="stylesheet" href="/static/css/voice.css?v=14">
+<link rel="stylesheet" href="/static/css/site.css?v=15">
+<link rel="stylesheet" href="/static/css/voice.css?v=15">
 <style>
 .hero{position:relative;min-height:100dvh;display:flex;align-items:center;padding:130px 0 80px;overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;position:relative;z-index:1}
@@ -83,9 +83,9 @@ footer{padding:36px 0 56px;text-align:center;color:var(--faint);font-size:13px}
     <span><span class="en">Seva Sakhi</span><span class="mr marathi-serif">सेवा सखी</span><small class="en">Marathi voice for schemes</small><small class="mr">योजनांसाठी मराठी आवाज</small></span></a>
   <div class="links">
     <a href="#features"><span class="en">Features</span><span class="mr">वैशिष्ट्ये</span></a>
-    <a href="#story"><span class="en">Why</span><span class="mr">कशासाठी</span></a>
+    <a class="opt" href="#story"><span class="en">Why</span><span class="mr">कशासाठी</span></a>
     <a href="#how"><span class="en">How it works</span><span class="mr">कसे चालते</span></a>
-    <a href="#trust"><span class="en">Roadmap</span><span class="mr">पुढची वाटचाल</span></a>
+    <a class="opt" href="#trust"><span class="en">Roadmap</span><span class="mr">पुढची वाटचाल</span></a>
     <a href="/vachak"><span class="en">Kagad Vachak</span><span class="mr">कागद वाचक</span></a>
     <a href="/grievance"><span class="en">Grievance</span><span class="mr">तक्रार</span></a>
   </div>
@@ -101,6 +101,7 @@ footer{padding:36px 0 56px;text-align:center;color:var(--faint);font-size:13px}
     <a href="/vachak"><span class="en">Kagad Vachak</span><span class="mr">कागद वाचक</span></a>
     <a href="/grievance"><span class="en">Grievance</span><span class="mr">तक्रार</span></a>
   <a href="/app"><span class="en">Try the demo</span><span class="mr">डेमो वापरा</span></a>
+  <a class="menu-small" href="/officer"><svg class="i" style="width:16px;height:16px"><use href="#i-lock"/></svg><span class="en">Officer login</span><span class="mr">अधिकारी लॉगिन</span></a>
 </div>
 
 <header class="hero">
@@ -265,10 +266,11 @@ footer{padding:36px 0 56px;text-align:center;color:var(--faint);font-size:13px}
 <footer><div class="wrap">
   <span class="en">Prototype for the Seva First Innovation Challenge 2026.</span>
   <span class="mr">सेवा फर्स्ट इनोव्हेशन चॅलेंज २०२६ साठीचा प्रकल्प.</span>
+  <a class="ofoot" href="/officer"><span class="en">Officer login</span><span class="mr">अधिकारी लॉगिन</span></a>
 </div></footer>
 
-<script src="/static/js/common.js?v=14"></script>
-<script src="/static/js/voice.js?v=14"></script>
+<script src="/static/js/common.js?v=15"></script>
+<script src="/static/js/voice.js?v=15"></script>
 <script>
 SSVoice.welcome({ id: 'home', text: 'नमस्कार, सेवा सखीमध्ये आपले स्वागत आहे. सरकारी योजनेची माहिती हवी असल्यास पहिले बटण दाबा. तक्रार नोंदवायची असल्यास दुसरे बटण दाबा. पत्र किंवा संदेश समजून घ्यायचा असल्यास तिसरे बटण दाबा.' });
 </script>
