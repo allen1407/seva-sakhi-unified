@@ -7,12 +7,12 @@
 <script>try{var l=localStorage.getItem('ss-lang');if(l)document.documentElement.lang=l}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/site.css?v=11">
-<link rel="stylesheet" href="/static/css/voice.css?v=11">
-<link rel="stylesheet" href="/static/css/app.css?v=11">
-<link rel="stylesheet" href="/static/css/review.css?v=11">
-<link rel="stylesheet" href="/static/css/grievance.css?v=11">
-<link rel="stylesheet" href="/static/css/vachak.css?v=11">
+<link rel="stylesheet" href="/static/css/site.css?v=14">
+<link rel="stylesheet" href="/static/css/voice.css?v=14">
+<link rel="stylesheet" href="/static/css/app.css?v=14">
+<link rel="stylesheet" href="/static/css/review.css?v=14">
+<link rel="stylesheet" href="/static/css/grievance.css?v=14">
+<link rel="stylesheet" href="/static/css/vachak.css?v=14">
 </head>
 <body>
 
@@ -52,6 +52,7 @@
       <button class="btn sm" id="agree" type="button"><span class="en">I agree</span><span class="mr">मला मान्य आहे</span><span class="ic"><svg class="i"><use href="#i-check"/></svg></span></button></div>
 
     <div id="entry">
+      <div class="vex" id="examples" aria-label="Examples"><b><span class="en">No message with you? Try an example:</span><span class="mr">आत्ता संदेश नाही? उदाहरण वापरून पाहा:</span></b><div class="vexl" id="exList"></div></div>
       <div class="seg modeseg" id="modeSeg" role="tablist" aria-label="How to show the message">
         <button role="tab" type="button" aria-selected="true" data-mode="photo"><span class="bnum">१</span><span class="en">Take a photo</span><span class="mr">फोटो काढा</span></button>
         <button role="tab" type="button" aria-selected="false" data-mode="paste"><span class="bnum">२</span><span class="en">Paste an SMS</span><span class="mr">संदेश पेस्ट करा</span></button>
@@ -92,9 +93,9 @@
   </div>
 </main>
 
-<script src="/static/js/common.js?v=11"></script>
-<script src="/static/js/voice.js?v=11"></script>
-<script src="/static/js/vachak.js?v=11"></script>
+<script src="/static/js/common.js?v=14"></script>
+<script src="/static/js/voice.js?v=14"></script>
+<script src="/static/js/vachak.js?v=14"></script>
 <script>
 SSVoice.welcome({ id: 'vachak', text: 'नमस्कार, कागद वाचकमध्ये आपले स्वागत आहे. आधी मला मान्य आहे हे बटण दाबा. पत्राचा फोटो काढण्यासाठी पहिले बटण दाबा. संदेश पेस्ट करण्यासाठी दुसरे बटण दाबा.' });
 </script>

@@ -7,10 +7,11 @@
 <script>try{var l=localStorage.getItem('ss-lang');if(l)document.documentElement.lang=l}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Marathi&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/site.css?v=11">
-<link rel="stylesheet" href="/static/css/voice.css?v=11">
-<link rel="stylesheet" href="/static/css/app.css?v=11">
-<link rel="stylesheet" href="/static/css/grievance.css?v=11">
+<link rel="stylesheet" href="/static/css/site.css?v=14">
+<link rel="stylesheet" href="/static/css/voice.css?v=14">
+<link rel="stylesheet" href="/static/css/app.css?v=14">
+<link rel="stylesheet" href="/static/css/grievance.css?v=14">
+<link rel="stylesheet" href="/static/css/officer.css?v=14">
 </head>
 <body>
 
@@ -34,21 +35,42 @@
 </div>
 
 <main class="app-main">
-  <div class="wrap">
+  <div class="wrap odash">
     <header class="app-head">
       <span class="eyebrow"><span class="en">Officer view</span><span class="mr">अधिकारी दृश्य</span></span>
       <h1 class="h2" style="margin:16px 0 10px"><span class="en">Registered grievances</span><span class="mr">नोंदवलेल्या तक्रारी</span></h1>
+      <p class="lede"><span class="en">Every grievance citizens registered by voice or form, sorted by how urgent it is.</span><span class="mr">नागरिकांनी बोलून किंवा फॉर्मने नोंदवलेल्या सर्व तक्रारी, तातडीनुसार लावलेल्या.</span></p>
     </header>
-    <div class="card"><div class="core">
-      <form class="typed" id="keyForm"><input id="key" type="password" autocomplete="off" aria-label="Officer key" placeholder="Officer key"><button class="btn sm" type="submit"><span class="en">Open</span><span class="mr">उघडा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button></form>
+
+    <section class="olock" id="lock">
+      <span class="cico"><svg class="i"><use href="#i-lock"/></svg></span>
+      <div class="olock-t"><b><span class="en">Officers only</span><span class="mr">फक्त अधिकाऱ्यांसाठी</span></b>
+        <p><span class="en">Enter the officer key to see grievances, phone numbers and recordings.</span><span class="mr">तक्रारी, फोन क्रमांक आणि रेकॉर्डिंग पाहण्यासाठी अधिकारी किल्ली टाका.</span></p></div>
+      <form class="okey" id="keyForm"><input id="key" type="password" autocomplete="off" aria-label="Officer key" placeholder="Officer key"><button class="btn sm saffron" type="submit"><span class="en">Open</span><span class="mr">उघडा</span><span class="ic"><svg class="i"><use href="#i-arrow"/></svg></span></button></form>
       <p class="gerr" id="oErr" role="alert" hidden></p>
-      <ul class="glist" id="list"></ul>
-    </div></div>
+    </section>
+
+    <div id="board" hidden>
+      <div class="ostats" id="stats"></div>
+
+      <div class="obar">
+        <label class="osearch"><svg class="i"><use href="#i-hash"/></svg><input id="q" type="search" autocomplete="off" aria-label="Search" placeholder="Search name, phone, village, ID, text"></label>
+        <select id="fScheme" aria-label="Scheme"></select>
+        <select id="fCat" aria-label="Category"></select>
+        <button class="btn ghost sm" type="button" id="refresh"><span class="en">Refresh</span><span class="mr">ताजे करा</span><span class="ic"><svg class="i"><use href="#i-wave"/></svg></span></button>
+        <button class="btn ghost sm" type="button" id="csv"><span class="en">Download CSV</span><span class="mr">CSV उतरवा</span><span class="ic"><svg class="i"><use href="#i-doc"/></svg></span></button>
+        <button class="btn ghost sm" type="button" id="lockBtn"><span class="en">Lock</span><span class="mr">बंद करा</span><span class="ic"><svg class="i"><use href="#i-lock"/></svg></span></button>
+      </div>
+      <div class="opri seg" id="pri" role="radiogroup" aria-label="Priority"></div>
+      <p class="ocount" id="count" aria-live="polite"></p>
+
+      <ul class="glist ogrid" id="list"></ul>
+    </div>
   </div>
 </main>
 
-<script src="/static/js/common.js?v=11"></script>
-<script src="/static/js/voice.js?v=11"></script>
-<script src="/static/js/officer.js?v=11"></script>
+<script src="/static/js/common.js?v=14"></script>
+<script src="/static/js/voice.js?v=14"></script>
+<script src="/static/js/officer.js?v=14"></script>
 </body>
 </html>

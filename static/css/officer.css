@@ -1,0 +1,57 @@
+/* Officer dashboard. Builds on site.css / app.css / grievance.css. */
+.odash{max-width:1080px}
+.olock{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:20px 22px;border-radius:28px;background:#fff;border:1px solid var(--line);box-shadow:0 24px 50px -34px rgba(15,18,38,.35)}
+.olock-t{flex:1;min-width:220px}.olock-t p{color:var(--muted);font-size:14.5px;margin-top:2px}
+.okey{display:flex;gap:10px;flex-wrap:wrap;flex:1 1 280px;justify-content:flex-end}
+.okey input,.obar select,.osearch input{font:inherit;font-size:15px;color:var(--ink);border:1px solid var(--line);border-radius:999px;background:#fff;padding:11px 18px;min-width:0}
+.okey input{flex:1 1 180px}
+.okey input:focus,.obar select:focus,.osearch input:focus{outline:0;border-color:var(--saffron);box-shadow:0 0 0 4px var(--saffron-soft)}
+.olock .gerr{flex-basis:100%;margin-top:0}
+.olock[hidden],#board[hidden]{display:none}
+
+.ostats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.ostat{padding:16px 18px;border-radius:24px;background:#fff;border:1px solid var(--line)}
+.ostat small{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ostat b{display:block;font-size:clamp(26px,4vw,36px);letter-spacing:-.02em;line-height:1.15;margin-top:4px}
+.ostat.hot{background:var(--bad-soft);border-color:transparent}.ostat.hot b,.ostat.hot small{color:var(--bad)}
+.ostat .sub{font-size:13px;color:var(--muted);margin-top:2px}
+
+.obar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.osearch{position:relative;flex:1 1 260px;display:block}
+.osearch .i{position:absolute;left:16px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.osearch input{width:100%;padding-left:42px}
+.obar select{max-width:100%;cursor:pointer}
+.opri{margin:14px 0 6px}
+.opri button .n{display:inline-block;min-width:22px;padding:1px 7px;border-radius:999px;background:rgba(15,18,38,.08);font-size:12px;text-align:center}
+.opri button[aria-checked=true] .n{background:rgba(255,255,255,.22)}
+.ocount{font-size:13.5px;color:var(--muted);margin:10px 4px 14px}
+
+.ogrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));margin-top:0}
+.glist .gcard{position:relative;display:flex;flex-direction:column;gap:10px;padding:18px 20px 16px 24px;overflow:hidden}
+.gcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--line)}
+.gcard.critical::before{background:#b3261e}.gcard.high::before{background:var(--bad)}.gcard.medium::before{background:#e0a030}.gcard.low::before{background:var(--ok)}
+.gcard .top{justify-content:flex-start}
+.gcard .gid2{font-weight:800;letter-spacing:-.01em}
+.gcard .ago{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.gcard .who{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.gcard .who b{color:var(--ink)}
+.gcard .who a{color:var(--saffron-ink);font-weight:700;text-decoration:none}
+.gcard .sum{font-size:16.5px;line-height:1.6}
+.gcard .sum-en{font-size:14px;color:var(--muted);margin-top:-4px}
+.gcard .ask{font-size:14px;padding:8px 12px;border-radius:14px;background:rgba(15,18,38,.04)}
+.gcard .ask b{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.gcard details{font-size:14.5px}.gcard summary{cursor:pointer;font-weight:700}
+.gcard details p{margin-top:8px;line-height:1.7}
+.gcard .foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:auto}
+.gcard .foot .gchip{background:rgba(15,18,38,.06);color:var(--ink)}
+.gcard .say{margin-left:auto}
+.oempty{grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--muted);border:1px dashed var(--line);border-radius:24px;background:rgba(255,255,255,.6)}
+
+@media (max-width:760px){
+  .ostats{grid-template-columns:repeat(2,1fr)}
+  .okey{justify-content:stretch}.okey .btn{flex:1}
+  .obar select{flex:1 1 140px}
+}
+.opri{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.opri::-webkit-scrollbar{display:none}
+.opri button{flex:0 0 auto;white-space:nowrap}

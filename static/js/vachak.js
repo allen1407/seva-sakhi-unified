@@ -105,6 +105,25 @@
   window.addEventListener('pagehide', stopCamera);
   mode('idle');
 
+  /* ---------- examples: tap one to see how it works ---------- */
+  const EXAMPLES = [
+    { en: 'Rejected: name mismatch', mr: 'नाकारला: नाव जुळत नाही', text: 'प्रिय लाभार्थी, तुमचा लाडकी बहीण योजनेचा अर्ज नाकारण्यात आला आहे. कारण: आधार कार्डवरील नाव व बँक खात्यावरील नाव जुळत नाही. कृपया १५ जानेवारी २०२७ पूर्वी तुमच्या अंगणवाडी सेविकेकडे संपर्क साधा.' },
+    { en: 'Money stopped: eKYC', mr: 'पैसे थांबले: ई-केवायसी', text: 'तुमच्या लाडकी बहीण योजनेचा हप्ता थांबवण्यात आला आहे कारण ई-केवायसी पूर्ण झालेली नाही. कृपया ३१ मार्च २०२७ पर्यंत ई-केवायसी पूर्ण करा.' },
+    { en: 'Scam: OTP and fee', mr: 'फसवणूक: ओटीपी आणि शुल्क', text: 'प्रिय लाभार्थी, तुमची लाडकी बहीण योजना बंद होणार आहे. आजच ओटीपी सांगा आणि ९९ रुपये प्रक्रिया शुल्क http://bit.ly/ladki99 वर भरा, अन्यथा खाते ब्लॉक होईल.' },
+    { en: 'Documents asked', mr: 'कागदपत्रे हवीत', text: 'संजय गांधी निराधार योजना: तुमचा अर्ज प्रलंबित आहे. कृपया वयाचा पुरावा आणि उत्पन्नाचा दाखला १० फेब्रुवारी २०२७ पूर्वी तहसील कार्यालयात जमा करा.' },
+    { en: 'Application approved', mr: 'अर्ज मंजूर', text: 'अभिनंदन! तुमचा लाडकी बहीण योजनेचा अर्ज मंजूर झाला आहे. पहिला हप्ता तुमच्या बँक खात्यात लवकरच जमा होईल.' }
+  ];
+  $('#exList').innerHTML = EXAMPLES.map((x, i) => `<button type="button" class="chip" data-ex="${i}">${bi(x.en, x.mr)}</button>`).join('');
+  $('#exList').addEventListener('click', e => {
+    const b = e.target.closest('[data-ex]'); if (!b) return;
+    if (needConsent()) return;
+    const x = EXAMPLES[+b.dataset.ex];
+    stopCamera();
+    $$('#modeSeg [data-mode]').forEach(m => m.setAttribute('aria-selected', m.dataset.mode === 'paste'));
+    $('#photo').hidden = true; $('#paste').hidden = false;
+    $('#vText').value = x.text; explain({ text: x.text });
+  });
+
   /* ---------- reading the message ---------- */
   $('#explain').addEventListener('click', () => {
     if (needConsent()) return;
