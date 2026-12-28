@@ -1,125 +1,202 @@
-# Seva Sakhi (सेवा सखी) - prototype scaffold
+<div align="center">
 
-Marathi-first voice co-pilot for the Maharashtra Ladki Bahin application:
-voice question -> answer from verified chunks + source -> document checklist -> spoken-number read-back -> Rejection Shield.
+[![Seva Sakhi: government schemes, in the language you speak](docs/images/cover.jpg)](https://seva-sakhi-unified.vercel.app)
 
-**STATUS: the knowledge base is SAMPLE - NOT OFFICIAL.** Official GR/FAQ text could not be downloaded
-(see TODO). Rule values (age 21-65, income Rs 2.5 lakh, yearly eKYC) come from third-party news and are UNVERIFIED.
+# 🪷 Seva Sakhi · सेवा सखी
 
-## Run (Windows PowerShell)
-```powershell
-cd C:\Users\aarya\OneDrive\Desktop\CODING\seva-sakhi
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+**Government schemes, in the language you speak.**<br>
+**सरकारी योजना, तुमच्याच भाषेत.**
+
+A Marathi voice helper for Maharashtra's welfare schemes. Ask a question out loud, catch form mistakes before they get you rejected, make sense of a confusing SMS, and register a grievance, all by talking.
+
+## [▶️ Try the live demo](https://seva-sakhi-unified.vercel.app)
+
+<sub>Nothing to install. Works on phones and laptops, in मराठी and English.</sub>
+
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-2D5D78.svg)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-16794C.svg)
+![No build step](https://img.shields.io/badge/frontend-no%20build%20step-EA730C.svg)
+![Marathi first](https://img.shields.io/badge/Marathi-first-7A1F2E.svg)
+![Status: prototype](https://img.shields.io/badge/status-prototype-F59A3C.svg)
+
+### [Scheme help](https://seva-sakhi-unified.vercel.app/app) · [Explain a letter](https://seva-sakhi-unified.vercel.app/vachak) · [Register a grievance](https://seva-sakhi-unified.vercel.app/grievance) · [Run it yourself](#-run-it-yourself)
+
+</div>
+
+---
+
+> [!IMPORTANT]
+> This is a prototype for the **Seva First Innovation Challenge 2026**, not a government service. The scheme information is **sample data**, and the age and income limits are **not yet verified** against official documents. Please confirm with your Anganwadi sevika or the scheme office before you apply.
+
+## 👩 Why we built it
+
+Sunita, 47, can read a little but finds forms hard. She made two trips to the Setu Kendra and paid an agent each time. Her form was still rejected, because her name was spelled one way on her Aadhaar and another way at the bank. Nobody had told her.
+
+**Seva Sakhi would have caught it at home, and told her in Marathi.**
+
+<sub>Sunita's story is an illustration, not a real case.</sub>
+
+## 🚶 From question to application
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/ask.jpg" alt="The Ask step, with a large microphone button and a Marathi answer about the income limit"><br><b>1. Ask</b><br>Press the mic and ask in Marathi, or type. If it can't find an answer, it says so and sends you to your sevika.</td>
+<td width="50%"><img src="docs/images/documents.jpg" alt="A checklist of six documents to carry"><br><b>2. Gather your documents</b><br>Get a checklist of what to carry, and tick things off as you go.</td>
+</tr>
+<tr>
+<td><img src="docs/images/shield.jpg" alt="Rejection Shield listing problems with a sample form, including a name spelled differently"><br><b>3. Check the form</b><br><b>Rejection Shield</b> finds name mismatches, missing certificates and pending eKYC <i>before</i> you submit.</td>
+<td><img src="docs/images/grievance.jpg" alt="The spoken grievance form asking for the citizen's full name in Marathi"><br><b>4. Still stuck? Say so</b><br>Register a grievance by answering four spoken questions, and hear your grievance number read back.</td>
+</tr>
+</table>
+
+## 📩 Got a letter or SMS you can't follow?
+
+<table>
+<tr>
+<td width="55%"><img src="docs/images/vachak.jpg" alt="Kagad Vachak warning that a message asking for an OTP and a fee may be a scam"></td>
+<td>
+
+**Kagad Vachak (कागद वाचक)** reads it for you. Take a photo or paste the text, and hear in Marathi:
+
+- 📄 what it is
+- ✅ what you need to do
+- 📅 by when
+- 🚨 whether it looks like a **scam**
+
+It watches for requests for an OTP or PIN, demands for a fee, app installs, links, pressure to hurry, and requests for your Aadhaar or account number.
+
+</td>
+</tr>
+</table>
+
+## 🗂️ And for the officer
+
+<img src="docs/images/officer.jpg" alt="The officer dashboard with made-up sample grievances, search, filters and priority tabs">
+
+Grievances arrive in one place, with search, filters, priority and CSV download. The page is locked with an officer key. <sub>The names and numbers shown are made up.</sub>
+
+## 🧪 Try these
+
+- [ ] 🟢 **Easy:** ask *"उत्पन्नाची मर्यादा किती आहे?"* (What is the income limit?)
+- [ ] 🟢 **Easy:** switch the whole site between मराठी and English
+- [ ] 🟠 **Medium:** press **Load a problem example** in *Check form* and see what Rejection Shield finds
+- [ ] 🟠 **Medium:** try an example message in [Kagad Vachak](https://seva-sakhi-unified.vercel.app/vachak)
+- [ ] 🔴 **Hard:** fill in the whole form using only your voice
+
+## ⚙️ How it works
+
+```mermaid
+flowchart LR
+    A["🎙️ Marathi voice<br>or text"] --> B["Speech to text<br>Sarvam / Bhashini"]
+    B --> C["Search the<br>scheme documents"]
+    C -->|found| D["Answer<br>+ source"]
+    C -->|not found| E["Ask your sevika,<br>or file a grievance"]
+    D --> F["🛡️ Rejection Shield<br>checks the form"]
+    F --> G["🔊 Spoken Marathi"]
+```
+
+**A scheme is data, not code.** Each one is a JSON file of fields and rules plus a folder of text, so adding a scheme needs no new Python. Two sample schemes are included: **Majhi Ladki Bahin Yojana** and the **Sanjay Gandhi Niradhar / senior-citizen pension**.
+
+| Part | What it does |
+|---|---|
+| [`app/retrieval.py`](app/retrieval.py) | Finds the passage that answers a question |
+| [`app/schemes/`](app/schemes) | Loads scheme packs and runs Rejection Shield's rules |
+| [`app/dialog.py`](app/dialog.py) | Fills in the form by conversation, one question at a time |
+| [`app/nlu_mr.py`](app/nlu_mr.py) | Understands spoken Marathi numbers and yes/no |
+| [`app/readback.py`](app/readback.py) | Turns digits and amounts into Marathi words |
+| [`app/vachak.py`](app/vachak.py) | Kagad Vachak: explains messages and spots scam signs |
+| [`app/grievance/`](app/grievance) | Grievance registration, storage and the officer view |
+| [`app/speech.py`](app/speech.py) | Picks Bhashini or Sarvam, and tries the other if one fails |
+| [`static/`](static) | The website, in plain HTML, CSS and JavaScript |
+
+## 🔒 What happens to your information
+
+| What | Where it goes |
+|---|---|
+| 🎙️ A spoken question | Sent to the speech service to be understood. We never save the audio. |
+| 🪪 Aadhaar card photo | Stays on your device. It isn't sent or saved. |
+| 📩 A letter or SMS in Kagad Vachak | Sent to an AI service to be read. We don't store or log it. |
+| 📢 A grievance | Saved for officers with your details, and your recording if you made one, only after you consent. |
+| 🧾 Request logs | Numbers and email addresses are masked. Names typed into a question are **not** masked yet. |
+
+## 🚀 Run it yourself
+
+You need [Python 3.11+](https://www.python.org) and [Git](https://git-scm.com). **No API keys are needed to start.** In demo mode you can type everything, and your browser handles the voice where it can.
+
+**macOS or Linux**
+
+```bash
+git clone https://github.com/allen1407/seva-sakhi-unified.git
+cd seva-sakhi-unified
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-copy .env.example .env          # MOCK_MODE=1 works with no key
-python -m pytest -q
+cp .env.example .env
 python -m uvicorn app.main:app --port 8000
 ```
-Open http://localhost:8000 . Microphone works on `localhost` (browsers need localhost/HTTPS).
-Check: `curl http://localhost:8000/api/health`. Note: PowerShell/curl mangles Marathi in command-line args; test /api/ask from the web UI or Python.
 
-Real mode: put your key in `.env` (`SARVAM_API_KEY=...`) and set `MOCK_MODE=0`. Optional `USE_LLM=1` lets Sarvam chat
-rephrase the retrieved chunk (temperature 0, context-only prompt); default is extractive (safest).
+**Windows (PowerShell)**
 
-## Frontend (no build step)
-`/` landing page (EN | मराठी toggle, bento, how-it-works, roadmap) and `/app` guided 4-step demo (Ask, Documents, Check form, Hear numbers).
-Files: `static/index.html`, `static/app.html`, `static/css/{site,app}.css`, `static/js/{common,app}.js`. Fonts load from Google Fonts.
-Voice in demo (mock) mode uses the browser's speech recognition and a browser Marathi voice if installed; with a Bhashini or Sarvam key the server does both.
+```powershell
+git clone https://github.com/allen1407/seva-sakhi-unified.git
+cd seva-sakhi-unified
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+copy .env.example .env
+python -m uvicorn app.main:app --port 8000
+```
 
-## Endpoints
-- `GET /api/health`
-- `POST /api/ask` multipart: `text` or `audio` -> `{transcript, found, answer, source, chunk_id, checklist, audio_b64}`
-- `POST /api/validate` JSON form (name_aadhaar, name_bank, age, income, has_income_cert, ekyc_done, bank_dbt_linked) -> flags (Marathi + English + rule id + source)
-- `POST /api/readback` `{kind: aadhaar|amount|date|digits|auto, value}` -> Marathi words (+ audio)
+Open **http://localhost:8000**. To run the tests, use `python -m pytest -q`.
 
-## Scheme packs
-A scheme is data, not code: `data/schemes/<id>.json` (fields + declarative rules) plus knowledge text in `data/sources/<id>/`.
-Packs are auto-discovered at import (`app/schemes`, `app.schemes.load_packs()` reloads). A malformed pack is skipped with a warning.
-Bundled (both status SAMPLE, every rule `verified:false`, numbers UNVERIFIED): `ladki_bahin`, `sanjay_gandhi_pension`.
-API: `GET /api/schemes`; `/api/ask` (form field `scheme`) and `/api/validate?scheme=` default to `ladki_bahin`; unknown scheme -> 404 JSON.
-Python: `list_schemes()`, `get_pack(id)`, `validate_form(id, form)`, `search(id, query, k)`. `app.shield.validate` still works (ladki_bahin).
+<details>
+<summary><b>Turn on real speech, AI and the officer page</b></summary>
+<br>
 
-Add a scheme in 5 steps:
-1. Create `data/sources/<id>/` and put knowledge `.txt` files there (`SOURCE:` header, then `---` / `ID: <chunk>` / text blocks; lines starting `- ` become the spoken checklist).
-2. Create `data/schemes/<id>.json` with `id, name_mr, name_en, status, disclaimer_mr/en, knowledge_dir` (e.g. `data/sources/<id>`).
-3. Add `fields` (`id, type name|int|amount|yesno|date, prompt_mr/en, help_mr/en, required, min, max`).
-4. Add `rules`: types `range` (min/max), `max` (value), `required_true`, `required`, `name_match` (fields: [a, b]). Each has `id, severity high|warn, mr, en, source, verified`. Messages are `str.format` templates using form values and `{min} {max} {cap}` (name_match: `{a} {b}`). Optional `missing: {id,severity,mr,en}` fires when the value is absent; name_match also takes `spelling: {...}` for cross-script alike names.
-5. Add tests (see `tests/test_schemes.py`, `tests/forms_pensions/`) and keep `verified:false` until the clause is checked against the official GR.
+Add these to `.env`, which must never be committed:
 
-## Evaluation tools
-- `python -m tools.eval_wer manifest.csv` Marathi WER/CER per dialect on your own recordings (real mode).
-- `python -m tools.sus sus.csv` System Usability Scale scoring.
-- Test protocol, consent wording and data sheet: `docs/TEST_KIT.md`.
+| Setting | What it turns on |
+|---|---|
+| `MOCK_MODE=0` | Leaves demo mode. Needed for real speech and for Kagad Vachak's AI. |
+| `SARVAM_API_KEY` | Marathi speech through Sarvam |
+| `BHASHINI_USER_ID` and `BHASHINI_ULCA_API_KEY` | Marathi speech through Bhashini. Not yet tested with real keys. |
+| `OPENROUTER_API_KEY` | Photo reading in Kagad Vachak, and automatic sorting of grievances |
+| `OFFICER_KEY` | The officer page at `/officer` |
+| `DATABASE_URL` | Postgres for grievances, instead of a local SQLite file |
 
-## Name matching (Rejection Shield)
-Same-script names must match exactly (order/case-insensitive). If one is Devanagari and the other Latin and they sound alike
-(consonant skeleton), it raises a warning (`R-NAME-SPELLING`) instead of a hard mismatch. This is a heuristic, not a transliteration engine.
+</details>
 
-- `POST /api/speak` `{text}` -> `{audio_b64, mock}` (speak any Marathi text)
-- `/api/ask` also returns `confidence` (high|low: share of query words covered by the top chunk) and `provider`
-- `GET /` landing (static/index.html), `GET /app` (static/app.html), assets under `/static` (404 JSON if a page is missing)
+<details>
+<summary><b>Add a new scheme</b></summary>
+<br>
 
-## Speech providers (Sarvam / Bhashini)
-`SPEECH_PROVIDER=auto|bhashini|sarvam` (default auto): Bhashini if `BHASHINI_USER_ID` + `BHASHINI_ULCA_API_KEY` are set,
-else Sarvam if `SARVAM_API_KEY` is set, else mock; if the first fails the other is tried. `MOCK_MODE=1` forces mock.
-`/api/health` reports `providers: {stt, tts}` (names only, never keys). Bhashini flow: config call
-(`POST https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline`, headers `userID`, `ulcaApiKey`), then inference
-at the returned `callbackUrl` with the returned `inferenceApiKey` as `Authorization`. Browser webm/opus audio is converted to
-16 kHz WAV with ffmpeg (PATH or `FFMPEG_PATH`); without ffmpeg Bhashini ASR errors clearly and Sarvam is tried.
-Sources and unconfirmed points are at the top of `app/bhashini.py`. Real Bhashini calls are UNTESTED (mocked tests only).
-Set `MOCK_MODE=0` in `.env` to use real providers.
+1. Put the scheme's text in `data/sources/<id>/`.
+2. Describe its fields and rules in `data/schemes/<id>.json`.
+3. Add tests, and keep `verified: false` until each rule is checked against the official Government Resolution.
 
-## Privacy
-Audio is held in memory only, never written. `logs/requests.jsonl` stores timestamp, endpoint, found/not-found, chunk id and
-text with digits/emails masked (`<NUM>`). Read-back values are never logged. No IPs/user IDs. UI shows a Marathi consent line.
-Names in free text are NOT masked (no NER) - see risks.
+The full format is in the [developer reference](docs/DEVELOPER.md#scheme-packs).
 
-## Sarvam API references used (docs.sarvam.ai, checked 2026-10-29)
-- STT: `POST https://api.sarvam.ai/speech-to-text` (multipart `file`, `model=saaras:v4`, `language_code=mr-IN`; header `api-subscription-key`; <30 s audio)
-- TTS: `POST https://api.sarvam.ai/text-to-speech` (JSON `text`, `language_code`, `model=bulbul:v3`, `speaker`, `pace`; returns base64 WAV in `audios`; 2500 chars max)
-- Chat: `POST https://api.sarvam.ai/v1/chat/completions` (`sarvam-105b-conversations`, temperature 0)
-Speaker names/models change; confirm `shubh` is valid for bulbul:v3 on your account.
+</details>
 
-## TODO - what you must supply
-1. **SARVAM_API_KEY** in `.env` (never commit). Real STT/TTS path is UNTESTED without it.
-2. **Official documents** (portal ladakibahin.maharashtra.gov.in returned HTTP 403 to scripts; gr.maharashtra.gov.in has only a search form):
-   download manually in a browser: the original GR (28 June 2024, Women & Child Development Dept), later amendments (age/income),
-   the Sept 2025 eKYC GR, and the portal FAQ. Save each in its own folder under `data/raw/`.
-3. Cut them into chunks in `data/sources/<name>.txt` (format in `app/retrieval.py`; `SOURCE:` = official doc name + GR number/date),
-   then **delete `sample_ladki_bahin.txt`**.
-4. Update `AGE_MIN/AGE_MAX/INCOME_CAP` and the `SRC` string in `app/shield.py` (set `verified` True) from the official text.
-5. Have a native Marathi speaker review `app/readback.py` number words and the UI/sample Marathi.
-6. Add real consent wording approved by your mentor/legal if collecting data.
+📖 Endpoints, providers, evaluation tools and open tasks are in the **[developer reference](docs/DEVELOPER.md)**.
 
-## Spoken form-filling (dialogue manager)
-`POST /api/dialog/start {scheme}` then `POST /api/dialog/turn` (session_id + text or audio) asks one field at a time, reads each value back
-in Marathi words for yes/no confirmation, handles repeat/back/skip, then runs the scheme's rules. Marathi number/yes-no parsing is in
-`app/nlu_mr.py` (limits listed in its tests). Sessions are in memory (30 min), nothing personal is logged. UI: step 3, "बोलून तपासा".
+## 🗺️ Where we are
 
-## Tools and data kit
-- `python -m tools.check_keys [--provider bhashini|sarvam]` verifies your keys with one TTS, STT and translate call (prints no secrets).
-- `python -m tools.ingest FILE --source "..." --out data/sources/<scheme>/<name>.txt` turns official text/HTML/PDF into knowledge chunks
-  (refuses garbled legacy-font PDFs).
-- `app/postprocess.py` + `data/glossary_mr.txt` correct ASR output against scheme terms (applied to /api/ask audio).
-- `docs/RECORDING_SCRIPT.md` + `docs/manifest_template.csv`: voice recording kit for dialect evaluation; `python -m tools.eval_wer manifest.csv`.
-- `docs/MARATHI_REVIEW.md` + `docs/marathi_strings.csv`: every Marathi string for native-speaker proofreading.
+| ✅ Now | 🔜 Next | 🔭 Later |
+|---|---|---|
+| Voice and text questions | Official scheme documents | WhatsApp and phone calls |
+| Rejection Shield | Dialect accuracy benchmark | Offline mode |
+| Kagad Vachak and grievances | Pilot at an Anganwadi or Setu Kendra | More schemes and departments |
 
-## Grievance service (merged from Takrar Setu)
+## 🙌 Help make it better
 
-One site, two services: **scheme help** (`/app`) and **grievance registration** (`/grievance`), plus an **officer view** (`/officer`).
-"Stuck?" on the scheme page, and the button shown when no answer is found, open the grievance flow with the scheme filled in.
+**Speak Marathi?** You can help without writing any code. The wording still needs a native speaker's review: start with the [review guide](docs/MARATHI_REVIEW.md), then [open an issue](https://github.com/allen1407/seva-sakhi-unified/issues) for anything that sounds wrong. Links to official scheme documents are just as welcome.
 
-Flow: name, phone and consent -> speak in Marathi (or type) -> check the text -> register -> number read back in Marathi words.
+Built by [@allen1407](https://github.com/allen1407) and [@Aarya-Mhatre69](https://github.com/Aarya-Mhatre69).
 
-- Code: `app/grievance/` (API, transcription of up to 90 s, analysis, storage), `static/grievance.html`, `static/officer.html`.
-- Speech uses the same providers as the rest of the app. With Sarvam, non-Devanagari speech (for example English) is rejected.
-  In `MOCK_MODE` nothing is transcribed and the citizen types.
-- Analysis (category, department, urgency, summary) uses OpenRouter if `OPENROUTER_API_KEY` is set; otherwise the grievance is saved for manual review.
-- Storage: SQLite at `data/grievances.db`, or `DATABASE_URL` for Postgres. `/officer` needs `OFFICER_KEY`.
-- **Privacy difference:** question audio is still never written. A grievance recording **is saved**, only with the citizen's consent, for officers.
-- Endpoints: `POST /api/grievance/transcribe`, `POST /api/grievance/register`, `GET /api/grievance/{id}/speak`,
-  `GET /api/grievance/officer/list`, `GET /api/grievance/officer/{id}/audio` (header `X-Officer-Key`).
-- Tests: `tests/test_grievance.py`. Not yet reviewed by a native speaker: the new Marathi strings. Categories and departments are illustrative.
+<div align="center">
+<br>
 
-On macOS or Linux: `python3.11 -m venv .venv && .venv/bin/pip install -r requirements.txt && cp .env.example .env && .venv/bin/python -m uvicorn app.main:app --port 8000`
+**बोला. आम्ही ऐकतोय.** <sub>(Speak. We're listening.)</sub>
+
+</div>
